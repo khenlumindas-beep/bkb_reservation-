@@ -1,0 +1,18 @@
+# Secrets and generated files - never commit these
+config.php
+*.log
+
+# Log output is runtime data, but the deny-all rule must ship with the repo.
+logs/*
+!logs/.htaccess
+
+# Local scratch: notes, throwaway test harnesses, screenshots taken while
+# checking the layout. None of it belongs in the submission.
+.qodo/
+
+# vendor/ IS committed: PHPMailer 6.12 is vendored there so the project
+# runs without Composer, and the grader needs those files.
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
