@@ -1,0 +1,31 @@
+# Basketball Court Reservation .htaccess
+# Protect database config file (includes/database.php)
+<FilesMatch "^database\.php$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Block direct access to config samples (real config lives outside the web root)
+<FilesMatch "^config\.(sample\.)?php$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Block direct access to SQL dumps
+<FilesMatch "\.sql$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Prevent directory listing
+Options -Indexes
+
+# Security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "same-origin"
+    # Do not advertise the PHP version
+    Header unset X-Powered-By
+</IfModule>
