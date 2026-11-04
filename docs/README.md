@@ -1,0 +1,102 @@
+# Basketball Court Reservation — IT 107 Security Project
+
+Student: Khen Lumindas · Section IT 107 · 1st Semester, A.Y. 2026-2027
+System name: **Basketball Court Reservation**
+
+This folder is the documentation package described in section 16.2 of the handout.
+The first page holds the seed table (section 2.2) as required.
+
+---
+
+## 1. Seed table (section 2.2, first page)
+
+Student number ends in **47**, so **D1 = 4** (second-to-last digit) and **D2 = 7** (last digit).
+Every value below is produced by the formulas at runtime in
+`includes/app_config.php`, so the code and this table can never drift apart.
+
+| Parameter | Formula | Example (D1=4, D2=7) | Mine |
+|---|---|---|---|
+| Min username length | `6 + (D1 mod 3)` | 7 | **7** |
+| Max username length | `16 + (D2 mod 5)` | 18 | **18** |
+| Min password length | `8 + (D2 mod 4)` | 11 | **11** |
+| Max length of each name field | `20 + D2` | 27 | **27** |
+| Failed log-ins before "Forgot Password?" appears | `2 + (D1 mod 2)` | 2 | **2** |
+| Lockout tier 1 (seconds) | `15 + D1` | 19 | **19** |
+| Lockout tier 2 (seconds) | `30 + (2 × D1)` | 38 | **38** |
+| Lockout tier 3 (seconds) | `60 + (4 × D1)` | 76 | **76** |
+| OTP expiry (minutes) | `3 + (D2 mod 3)` | 4 | **4** |
+| Idle session timeout (minutes) | `5 + (D1 mod 5)` | 9 | **9** |
+| IP block threshold (failures in 10 min, any account) | `8 + D2` | 15 | **15** |
+| Auth question A | `Q[(D2 mod 8) + 1]` | Q8 | **Q8 — "What dish did you cook for the first time?"** |
+| Auth question B | `Q[((D2 + 3) mod 8) + 1]` | Q3 | **Q3 — "Who was your favorite teacher in high school?"** |
+| Auth question C | `Q[((D2 + 5) mod 8) + 1]` | Q5 | **Q5 — "What street did you live on in Grade 1?"** |
+
+Lockout maths: the account is frozen on the 3rd, 6th and 9th consecutive failure.
+Failures 1–3 use tier 1 (19 s), 4–6 use tier 2 (38 s), 7 and above use tier 3 (76 s).
+
+---
+
+## 2. What is in this package
+
+| Deliverable | Where |
+|---|---|
+| Seed table (first page) | This page, section 1 |
+| System Proposal (Appendix A) | Submitted separately, signed |
+| Threat Model (Appendix B) | [threat-model.md](threat-model.md) |
+| Design Decisions (every "Your call") | [design-decisions.md](design-decisions.md) |
+| Privacy note (RA 10173) | [privacy-note.md](privacy-note.md) |
+| Error Message Mapping | [error-message-mapping.md](error-message-mapping.md) |
+| Development Journal (Appendix C) | [development-journal.md](development-journal.md) |
+| Test accounts | [test-accounts.md](test-accounts.md) |
+| SQL dump | [../database/court_reservation_db.sql](../database/court_reservation_db.sql) — described in [../database/README.md](../database/README.md) |
+| Git repository | This folder; 30+ commits across four weeks, tags `checkpoint-1` … `checkpoint-4` |
+
+---
+
+## 3. How to run the system
+
+1. Start **Apache** and **MySQL** from the XAMPP control panel.
+2. Put the real configuration **outside the web root**:
+   copy `config.sample.php` to `C:/xampp/bkb_config/config.php` and fill in the
+   SMTP app password and the AES key. The web copy only ever holds placeholders.
+3. Import the dump (PowerShell has no `<`, so pipe it):
+   `Get-Content -Raw database/court_reservation_db.sql | C:\xampp\mysql\bin\mysql.exe -u root`.
+4. Open <http://localhost/bkb_reservation/>.
+5. Log in with a demo account from [test-accounts.md](test-accounts.md).
+6. Run the monitoring script from a terminal:
+   `C:\xampp\php\php.exe scripts\monitor.php`.
+
+Secrets used by the app (database password, SMTP app password, AES-256 key,
+CAPTCHA storage) live only in `C:/xampp/bkb_config/config.php`, which is outside
+`htdocs` and listed in `.gitignore`. `config.sample.php` is committed and holds
+placeholders only, so the repository history contains no working secret.
+
+---
+
+## 4. Repository layout
+
+```
+bkb_reservation/
+├── index.php, privacy.php, logout.php, captcha_image.php
+├── config.sample.php            placeholders only — safe to commit
+├── auth/                        register, verify, log-in, forgot, change password
+├── admin/                       reservations, monitoring dashboard, update, delete
+├── booking/                     court booking form
+├── includes/                    database, security, validation, mailer, header/footer
+├── assets/                      style.css, security.js, main.js, images
+├── scripts/                     monitor.php (CLI only)
+├── logs/                        mail log + deny-all .htaccess
+├── database/                    SQL dump + legacy schemas
+├── docs/                        this documentation package
+└── vendor/                      PHPMailer 6.12 (vendored, no Composer needed)
+```
+
+---
+
+## 5. Pages that carry the section 3.1 chrome
+
+Every page includes `includes/header.php`, which prints the approved system name
+in a strip **above** the header, the header links in the upper-right, and the
+copyright line in the footer:
+
+> © 2026 Khen Lumindas. All rights reserved.
