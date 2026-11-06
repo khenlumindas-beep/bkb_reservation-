@@ -1,0 +1,150 @@
+# Development Journal (Appendix C)
+
+One entry per week. Dates match the commit history in this repository and the
+four checkpoints in section 16.1.
+
+---
+
+## Week 1 — 12 to 18 October 2026 · Checkpoint 1
+
+**Focus:** proposal, seed, project skeleton, first email.
+
+**What I did.** I settled the system name — *Basketball Court Reservation* — and
+the story behind it: residents register once, verify their email, and then book
+a full or half court without two teams landing on the same floor. The last two
+digits of my student number give **D1 = 4, D2 = 7**, so I wrote the seed table
+that now sits on the first page of `docs/README.md` and turned every formula into
+a constant in `includes/app_config.php` (`MIN_USERNAME_LENGTH = 6 + (D1 % 3)`,
+`IP_BLOCK_THRESHOLD = 8 + D2`, and so on) so no page can hard-code a different
+number. I created the folder split I would keep for the rest of the project —
+`auth/`, `admin/`, `booking/`, `includes/`, `scripts/`, `assets/`, `database/`,
+`docs/` — and put the three questions from the seed (Q8, Q3, Q5) into the
+`SEED_QUESTIONS` list in `includes/app_config.php`.
+
+**Problems and how I solved them.** Two things cost most of the week. First,
+secrets: my first draft had the SMTP details inside `includes/database.php`,
+which lives under `htdocs` and would have entered Git. I moved the real values to
+`C:/xampp/bkb_config/config.php`, outside the web root, wrote
+`config.sample.php` with placeholders only, and set `.gitignore` on day one —
+before the first commit, because a secret deleted later still lives in the
+history. Second, mail: csucc.edu.ph runs on Google Workspace, so the mailbox
+needed 2-Step Verification and a 16-character app password before PHPMailer
+would authenticate on port 587. I vendored PHPMailer 6.12 into `vendor/` so the
+marker does not need Composer, and sent a test message that arrived at my inbox.
+
+**Commits this week:** 8 — skeleton, config, `.gitignore`, stylesheet tokens,
+header/footer with the system-name strip and the copyright line, PHPMailer,
+first test email, seed constants.
+
+**Next:** the registration form, its validation and the OTP.
+
+---
+
+## Week 2 — 19 to 25 October 2026 · Checkpoint 2
+
+**Focus:** registration, validation, consent, CAPTCHA, registration OTP.
+
+**What I did.** Built the three-tab registration form (Personal Details,
+Address & Contact, Account) so the seeded limits of 27 characters per name field
+and 7–18 for the username stay readable. Every rule from sections 04 and 05 went
+into `includes/validation.php` as a function that returns the message or `null`,
+and `auth/register.php` calls them and prints each message under its own field.
+The same rules were mirrored in `assets/security.js` so the player sees a problem
+before submitting, with a comment saying the server is the authority. Added the
+privacy consent checkbox with `consent_at`, the honeypot field `website`, the
+CAPTCHA drawn by `captcha_image.php` and verified on the server, and the 6-digit
+registration OTP with a 4-minute expiry, a resend cooldown and an attempt limit.
+Answers are hashed after lowercasing.
+
+**Problems and how I solved them.** The name rule was the difficult one: "First
+letter of your name must be capital" is not the same as "Title Case", and my
+first regex accepted `Dela Cruz` but also accepted `DELA CRUZ`. I ended up with
+explicit checks in a fixed order — digits, special characters, double space, all
+caps, three identical letters, then Title Case — because the order decides which
+message the player sees, and the handout wants the *actual* mistake named. I also
+had to allow a blank Middle Name while still applying every rule when it is
+filled, which is why `validate_name()` takes a `$required` flag. The honeypot
+needed a decision: showing an error would teach a bot which field to leave alone,
+so a filled honeypot now shows the ordinary success page and saves nothing.
+
+**Commits this week:** 8 — session and CSRF helpers, validation library, form
+layout and tabs, browser mirror, consent + privacy page, CAPTCHA endpoint,
+username availability check, and the root `.htaccess` that refuses direct
+requests for the config and SQL files.
+
+**Next:** the two-step log-in, lockout tiers and the reset flows.
+
+---
+
+## Week 3 — 26 October to 1 November 2026 · Checkpoint 3
+
+**Focus:** log-in with OTP, seeded lockout, alert emails, Forgot/Change Password,
+activity log.
+
+**What I did.** Log-in now takes username, password and CAPTCHA, then sends a
+4-minute OTP to the account's email and only then creates the session — with
+`session_regenerate_id(true)` so a fixated ID is useless. `apply_lockout()` freezes
+the account on the 3rd, 6th and 9th failure for 19, 38 and 76 seconds, and
+`ip_record_failure()` blocks an address for 10 minutes after 15 failures across
+any account. `send_alert_email()` warns the owner about failed log-ins and about
+password changes. The Forgot Password flow walks username → one of the stored
+questions → OTP and only then sets the `reset_verified` session flag that
+`change_password.php` demands; without it the page answers 403. Every event in
+section 13.4 goes through `log_event()` with time, IP and browser.
+
+**Problems and how I solved them.** Testing lockouts by hand is slow, so I wrote
+a small harness that posts 16 wrong passwords from one address and printed the
+messages: attempts 14 and 15 still said *"Invalid username or password."* and
+attempt 16 said *"Too many failed attempts from your network…"*, with an
+`ip_blocks` row for ten minutes. That test made me realise the per-account
+lockout was counting the CAPTCHA as a guess, which would let an attacker freeze
+an account they cannot log into; I changed it so only a wrong password counts.
+The second problem was the reset gate: my first version set `reset_verified` as
+soon as the username was typed, so typing the URL opened Change Password. Moving
+the flag to the end of the OTP step, adding a 600-second window and clearing it
+after the save fixed it, and direct access now returns 403 — which is exactly
+what the instructor will try.
+
+**Commits this week:** 11 — log-in step 1, the OTP step, forgot-password steps,
+change-password gate with password history, log-out, the booking form, the
+reservation list, the monitoring dashboard and its data endpoint, reservation
+update, reservation delete, and the monitoring script.
+
+**Next:** the remaining protections, the dashboard and the monitoring script.
+
+---
+
+## Week 4 — 2 to 7 November 2026 · Checkpoint 4
+
+**Focus:** the last protections, the account page, documentation, submission.
+
+**What I did.** Closed the last gaps: security headers on every response,
+`Cache-Control: no-store` for signed-in pages, direct-access rules in
+`.htaccess`, `display_errors` off with PHP writing to a log outside `htdocs`,
+AES-256-CBC for the Government ID, and a new owner-only `account.php` that
+decrypts the ID for the person signed in — nothing displayed it before, so
+"decrypt only to show it to its owner" was not actually demonstrable. Built the
+read-only admin dashboard (counts, top failed usernames, flags, a filterable log
+tail that escapes every value) and `scripts/monitor.php`, which refuses to run
+outside the CLI, uses prepared statements, and upserts one flag per day so a
+15-minute schedule cannot flood the table. Wrote the whole `docs/` package and
+regenerated `database/court_reservation_db.sql` from the live database with all
+eight tables and the demo records, then imported it into a scratch database to
+compare the counts table by table.
+
+**Problems and how I solved them.** The layout has to fit 1280×720 and 1920×916
+without a scrollbar, and measuring that headlessly was awkward: Chrome's
+`--window-size` includes 152 px of window chrome, so my first screenshots were
+testing a viewport I did not intend. I measured `innerHeight` against
+`scrollHeight` with a temporary ruler script instead, fixed the tier that broke,
+and deleted the ruler afterwards. The dump was the other trap — the three old
+`.sql` files disagreed with each other, so I moved them to `database/legacy/`,
+dumped the live schema once, and re-imported it into a scratch database to prove
+the counts matched before deleting the scratch. Finally I walked the whole Git
+history for the SMTP app password and the AES key to be sure nothing leaked.
+
+**Commits this week:** 11 — the account page that decrypts the ID, the legacy
+schemas moved into `database/legacy/`, the final dump, the database README,
+then the seven documentation files.
+
+**Next:** the live demo.
