@@ -12,17 +12,17 @@ because every code for every demo account lands there.
 | User | `2026-9002` | `playerdemo1` | `BkbPlayer2026!` | `eunice.lorenzo@csucc.edu.ph` |
 | User | `2026-9003` | `playerdemo2` | `BkbPlayer2026!` | `eunice.lorenzo@csucc.edu.ph` |
 
-Security questions (the three the seed gives: Q8, Q3, Q5) and the answers for
+Security questions (the three the seed gives: Q6, Q1, Q3) and the answers for
 all three accounts:
 
 | Question | Answer |
 |---|---|
-| Q8 — What dish did you cook for the first time? | `adobo` |
+| Q6 — What was the first song you learned by heart? | `bahay kubo` |
+| Q1 — What was the name of your first pet? | `bantay` |
 | Q3 — Who was your favorite teacher in high school? | `cruz` |
-| Q5 — What street did you live on in Grade 1? | `mango` |
 
-Answers are stored as bcrypt hashes of the lowercased text, so `Adobo` or
-`ADOBO` also works on the Forgot Password page.
+Answers are stored as bcrypt hashes of the lowercased text, so `Bahay Kubo` or
+`BAHAY KUBO` also works on the Forgot Password page.
 
 ## What each account is for
 

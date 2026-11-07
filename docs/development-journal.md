@@ -14,13 +14,13 @@ stuck, how I solved it, what I learned about security, and the commit count.
 **What I built this week.** I settled the system name — *Basketball Court Reservation* — and
 the story behind it: residents register once, verify their email, and then book
 a full or half court without two teams landing on the same floor. The last two
-digits of my student number give **D1 = 4, D2 = 7**, so I wrote the seed table
+digits of my student number give **D1 = 5, D2 = 5**, so I wrote the seed table
 that now sits on the first page of `docs/README.md` and turned every formula into
 a constant in `includes/app_config.php` (`MIN_USERNAME_LENGTH = 6 + (D1 % 3)`,
 `IP_BLOCK_THRESHOLD = 8 + D2`, and so on) so no page can hard-code a different
 number. I created the folder split I would keep for the rest of the project —
 `auth/`, `admin/`, `booking/`, `includes/`, `scripts/`, `assets/`, `database/`,
-`docs/` — and put the three questions from the seed (Q8, Q3, Q5) into the
+`docs/` — and put the three questions from the seed (Q6, Q1, Q3) into the
 `SEED_QUESTIONS` list in `includes/app_config.php`.
 
 **Where I got stuck, and how I solved it.** Two things cost most of the week. First,
@@ -54,15 +54,15 @@ first test email, seed constants.
 **Focus:** registration, validation, consent, CAPTCHA, registration OTP.
 
 **What I built this week.** Built the three-tab registration form (Personal Details,
-Address & Contact, Account) so the seeded limits of 27 characters per name field
-and 7–18 for the username stay readable. Every rule from sections 04 and 05 went
+Address & Contact, Account) so the seeded limits of 25 characters per name field
+and 8–16 for the username stay readable. Every rule from sections 04 and 05 went
 into `includes/validation.php` as a function that returns the message or `null`,
 and `auth/register.php` calls them and prints each message under its own field.
 The same rules were mirrored in `assets/security.js` so the player sees a problem
 before submitting, with a comment saying the server is the authority. Added the
 privacy consent checkbox with `consent_at`, the honeypot field `website`, the
 CAPTCHA drawn by `auth/captcha_image.php` and verified on the server, and the 6-digit
-registration OTP with a 4-minute expiry, a resend cooldown and an attempt limit.
+registration OTP with a 5-minute expiry, a resend cooldown and an attempt limit.
 Answers are hashed after lowercasing.
 
 **Where I got stuck, and how I solved it.** The name rule was the difficult one: "First
@@ -100,10 +100,10 @@ requests for the config and SQL files.
 activity log.
 
 **What I built this week.** Log-in now takes username, password and CAPTCHA, then sends a
-4-minute OTP to the account's email and only then creates the session — with
+5-minute OTP to the account's email and only then creates the session — with
 `session_regenerate_id(true)` so a fixated ID is useless. `apply_lockout()` freezes
-the account on the 3rd, 6th and 9th failure for 19, 38 and 76 seconds, and
-`ip_record_failure()` blocks an address for 10 minutes after 15 failures across
+the account on the 3rd, 6th and 9th failure for 20, 40 and 80 seconds, and
+`ip_record_failure()` blocks an address for 10 minutes after 13 failures across
 any account. `send_alert_email()` warns the owner about failed log-ins and about
 password changes. The Forgot Password flow walks username → one of the stored
 questions → OTP and only then sets the `reset_verified` session flag that
@@ -111,9 +111,9 @@ questions → OTP and only then sets the `reset_verified` session flag that
 Every event in section 13.4 goes through `log_event()` with time, IP and browser.
 
 **Where I got stuck, and how I solved it.** Testing lockouts by hand is slow, so I wrote
-a small harness that posts 16 wrong passwords from one address and printed the
-messages: attempts 14 and 15 still said *"Invalid username or password."* and
-attempt 16 said *"Too many failed attempts from your network…"*, with an
+a small harness that posts 14 wrong passwords from one address and printed the
+messages: attempts 12 and 13 still said *"Invalid username or password."* and
+attempt 14 said *"Too many failed attempts from your network…"*, with an
 `ip_blocks` row for ten minutes. That test made me realise the per-account
 lockout was counting the CAPTCHA as a guess, which would let an attacker freeze
 an account they cannot log into; I changed it so only a wrong password counts.
@@ -190,6 +190,17 @@ can be faked with the browser tools, so the list cannot live only in HTML),
 mirrored the rule in `security.js`, added both messages to the mapping and
 justified the field in the Privacy note. Four fields, three kinds.
 
+Checking the seed table against my own student number found the last mistake. The
+configuration still carried the worked example printed in the handout — D1 = 4,
+D2 = 7 — instead of my digits, D1 = 5 and D2 = 5. Because every limit is computed
+from those two numbers, the form was enforcing someone else's project: an
+11-character password, a 7–18 username, 19/38/76-second lockouts, a 4-minute code,
+a 9-minute idle timer, a 15-failure block and the questions Q8, Q3, Q5. Replacing
+the two digits re-derived all of it at once — 9, 8–16, 25, 20/40/80, 5 minutes,
+5 minutes, 13 — so I re-seeded the demo accounts' questions to Q6, Q1 and Q3 and
+brought the seed table, threat model, mapping, design decisions and this journal
+into line.
+
 **Where I got stuck, and how I solved it.** The layout has to fit 1280×720 and 1920×916
 without a scrollbar, and measuring that headlessly was awkward: Chrome's
 `--window-size` includes 152 px of window chrome, so my first screenshots were
@@ -224,8 +235,8 @@ And the meter's `password_strength()` was never called by the server – "Weak
 cannot be submitted" only held because the length rule happened to imply it – so
 `validate_password()` now asks the meter itself, which is the same rule the
 browser shows. The browser run confirmed the rest: the generic "Invalid username
-or password.", the tier-1 countdown at 19 seconds, a code going out through Gmail
-SMTP (the first lapsed past its four minutes, the second was accepted), the
+or password.", the tier-1 countdown at 20 seconds, a code going out through Gmail
+SMTP (the first lapsed past its five minutes, the second was accepted), the
 redirect to the security dashboard with all seven tiles, the activity log filling
 with `OTP_SENT` and `LOGIN_SUCCESS`, and log-out clearing the session. The demo
 accounts' inbox moved to `eunice.lorenzo@csucc.edu.ph`, the mailbox we will keep
@@ -241,7 +252,7 @@ printed in the repository — the feature worked while protecting nothing. That 
 why `app_config.php` now writes a warning for as long as the placeholder is the
 key, and why I re-encrypted the rows instead of leaving them.
 
-**Commits this week:** 20 — the account page that decrypts the ID, the legacy
+**Commits this week:** 21 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -253,6 +264,7 @@ for place-name connectors, the three Figure 1 fixes the browser walkthrough
 found together with the re-dump that carries the new demo inbox, the journal
 rewritten to the six fields of the Appendix C template, and the tidy that
 deleted a rehearsal sheet no deliverable asked for, so `docs/` now holds exactly
-the section 16.2 package and nothing else.
+the section 16.2 package and nothing else, and the seed correction that replaced
+the handout's example digits with my own and re-seeded the demo questions.
 
 **Next:** the live demo.

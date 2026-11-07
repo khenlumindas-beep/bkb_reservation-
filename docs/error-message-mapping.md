@@ -22,7 +22,7 @@ failed.
 | ID Number | already in `users` | `This ID Number is already registered.` |
 | First / Middle / Family Name | empty (required fields only; Middle is optional) | `{label} is required.` |
 | First / Middle / Family Name | shorter than 2 letters | `{label} must be at least 2 characters.` |
-| First / Middle / Family Name | longer than 27 (seed: `20 + D2`) | `{label} must be at most 27 characters.` |
+| First / Middle / Family Name | longer than 25 (seed: `20 + D2`) | `{label} must be at most 25 characters.` |
 | First / Middle / Family Name | contains a digit | `Numbers are not allowed in {label}.` |
 | First / Middle / Family Name | contains anything but letters and spaces | `Special characters are not allowed in {label}.` |
 | First / Middle / Family Name | two spaces in a row | `Double space is not allowed.` |
@@ -61,11 +61,11 @@ failed.
 | Government ID | not `xxxx-xxxx-xxxx` | `Government ID must follow the format xxxx-xxxx-xxxx.` |
 | Username | empty | `Username is required.` |
 | Username | does not start with a letter, or has a symbol | `Username must start with a letter and contain letters and digits only.` |
-| Username | shorter than 7 (seed: `6 + (D1 mod 3)`) | `Username must be at least 7 characters.` |
-| Username | longer than 18 (seed: `16 + (D2 mod 5)`) | `Username must be at most 18 characters.` |
+| Username | shorter than 8 (seed: `6 + (D1 mod 3)`) | `Username must be at least 8 characters.` |
+| Username | longer than 16 (seed: `16 + (D2 mod 5)`) | `Username must be at most 16 characters.` |
 | Username | already in `users` | `This username is already taken.` |
 | Password | empty | `Password is required.` |
-| Password | shorter than 11 (seed: `8 + (D2 mod 4)`) | `Password must be at least 11 characters.` |
+| Password | shorter than 9 (seed: `8 + (D2 mod 4)`) | `Password must be at least 9 characters.` |
 | Password | longer than 64 | `Password must be at most 64 characters.` |
 | Password | no letter or no digit | `Password is too weak. Use letters and numbers.` |
 | Re-enter Password | does not match | `Passwords do not match.` |
@@ -86,10 +86,10 @@ Browser-only helpers (they never replace the server rule):
 | Situation | Exact message | Where |
 |---|---|---|
 | Any POST without a valid CSRF token | `Your session expired. Please try again.` | every form handler |
-| Registration saved, OTP sent | the verification form says a 6-digit code was sent; the code expires in 4 minutes | `register.php` |
+| Registration saved, OTP sent | the verification form says a 6-digit code was sent; the code expires in 5 minutes | `register.php` |
 | Registration finished but hidden honeypot filled | `Registration received` — nothing is saved, and the bot is told nothing else | `register.php` |
 | OTP code already used or unknown | `Please request a new code.` | `otp_verify()` |
-| OTP older than 4 minutes | `This code has expired. Please request a new one.` | `otp_verify()` |
+| OTP older than 5 minutes | `This code has expired. Please request a new one.` | `otp_verify()` |
 | OTP wrong 3 times | `Too many wrong attempts. Please request a new code.` | `otp_verify()` |
 | OTP digits wrong | `The code is incorrect.` | `otp_verify()` |
 | Resend too soon | `Please wait N seconds before resending.` | registration, log-in, reset |

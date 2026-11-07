@@ -43,7 +43,7 @@ into a scratch database and comparing table by table.
 | Table | Rows | What it holds |
 |---|---|---|
 | `users` | 6 | Accounts: registration ID (`xxxx-xxxx`), username, bcrypt password hash, full name, birthdate, address, jersey number, skill level, emergency contact, encrypted Government ID, consent timestamp |
-| `security_questions` | 6 | The three questions chosen for each account (seed: Q8, Q3, Q5), with the answer stored as a bcrypt hash of the lowercased text |
+| `security_questions` | 6 | The three questions chosen for each account (seed: Q6, Q1, Q3), with the answer stored as a bcrypt hash of the lowercased text |
 | `reservations` | 5 | Court bookings — date, start and end time, full or half court, team name, status |
 | `otp_codes` | 12 | Issued codes: registration, log-in and reset, with expiry, used flag and attempt counter |
 | `activity_log` | 102 | The audit trail from section 13.4 — event type, username, IP, browser, detail, timestamp |
