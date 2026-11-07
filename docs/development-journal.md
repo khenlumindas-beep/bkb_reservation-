@@ -132,6 +132,15 @@ regenerated `database/court_reservation_db.sql` from the live database with all
 eight tables and the demo records, then imported it into a scratch database to
 compare the counts table by table.
 
+The last job was shrinking the file list. `auth/check_username.php`,
+`admin/dashboard_data.php`, `admin/update.php` and `admin/delete.php` each
+existed to answer a single page, so that logic now sits in `register.php`,
+`dashboard.php` and `admin.php` behind one small branch at the top of the file.
+While doing it I found that the edit page printed three lines of PHP source at
+the top of the browser — a stray `?>` — which the rewrite removed. Two unused
+court photos (1.9 MB) and the three old `.sql` files went with it. Nothing that
+was still included or linked was deleted; I grepped every reference first.
+
 **Problems and how I solved them.** The layout has to fit 1280×720 and 1920×916
 without a scrollbar, and measuring that headlessly was awkward: Chrome's
 `--window-size` includes 152 px of window chrome, so my first screenshots were
@@ -150,9 +159,10 @@ re-encrypted the six rows with a one-shot script so nobody had to register
 again, made `app_config.php` write a warning to the log for as long as the
 placeholder is still the key, and regenerated the dump afterwards.
 
-**Commits this week:** 12 — the account page that decrypts the ID, the legacy
+**Commits this week:** 13 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
-the seven documentation files, and the fix that moved the AES key out of the
-sample file and re-encrypted the stored IDs.
+the seven documentation files, the fix that moved the AES key out of the
+sample file and re-encrypted the stored IDs, and the cleanup that folded four
+helper endpoints into the pages they serve and deleted what nothing used.
 
 **Next:** the live demo.

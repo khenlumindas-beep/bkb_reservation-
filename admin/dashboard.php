@@ -25,8 +25,6 @@ if (($_SESSION['role'] ?? '') !== 'admin') {
     exit;
 }
 
-log_event($pdo, 'ADMIN_VIEWED_DASHBOARD', $_SESSION['username'] ?? '', $_SESSION['user_id'] ?? null);
-
 $summary = [
     'success'    => (int) $pdo->query("SELECT COUNT(*) FROM activity_log WHERE event_type = 'LOGIN_SUCCESS' AND DATE(created_at) = CURDATE()")->fetchColumn(),
     'failed'     => (int) $pdo->query("SELECT COUNT(*) FROM activity_log WHERE event_type = 'LOGIN_FAILED' AND DATE(created_at) = CURDATE()")->fetchColumn(),
@@ -36,6 +34,17 @@ $summary = [
     'otp_failed' => (int) $pdo->query("SELECT COUNT(*) FROM activity_log WHERE event_type = 'OTP_FAILED' AND DATE(created_at) = CURDATE()")->fetchColumn(),
     'alerts'     => (int) $pdo->query("SELECT COUNT(*) FROM activity_log WHERE event_type = 'ALERT_EMAIL_SENT' AND DATE(created_at) = CURDATE()")->fetchColumn(),
 ];
+
+// The 60-second refresh asks this same page for the counters, so the numbers
+// are not written out twice in a second file.
+if (($_GET['data'] ?? '') === 'summary') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($summary);
+    exit;
+}
+
+log_event($pdo, 'ADMIN_VIEWED_DASHBOARD', $_SESSION['username'] ?? '', $_SESSION['user_id'] ?? null);
 
 $hourly = $pdo->query(
     "SELECT HOUR(created_at) AS h, COUNT(*) AS c
@@ -102,7 +111,7 @@ $page_css = '';
 $page_title = 'Security Monitoring - ' . APP_NAME;
 include __DIR__ . '/../includes/header.php';
 ?>
-<main class="container" id="dashRefresh" data-endpoint="dashboard_data.php">
+<main class="container" id="dashRefresh" data-endpoint="dashboard.php?data=summary">
     <section class="page-hero">
         <h1>Security Monitoring</h1>
         <p>Read-only view of the activity log. Refreshes every 60 seconds.</p>

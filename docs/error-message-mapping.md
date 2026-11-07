@@ -116,7 +116,7 @@ Browser-only helpers (they never replace the server rule):
 | Booking saved | `Reservation successful! We will confirm your booking soon.` | `booking/book.php` |
 | Booking could not be saved (database) | `Could not save the reservation. Please try again.` | `booking/book.php` |
 | Registration could not be saved (database) | `Registration could not be completed. Please try again.` | `register.php` |
-| Reservation update failed | `Could not update the reservation. Please try again.` | `admin/update.php` |
+| Reservation update failed | `Could not update the reservation. Please try again.` | `admin/admin.php` (edit mode) |
 | Any uncaught database failure | `A system error occurred. Please try again later.` (HTTP 500) | `includes/database.php` |
 | Non-admin opens an admin page | HTTP 403, `Access denied` | `require_admin()` |
 | Monitor script opened in a browser | HTTP 404, `Page Not Found` | `scripts/monitor.php` |

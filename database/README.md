@@ -68,13 +68,13 @@ are there to satisfy the "at least 5 test records per table" requirement; their
 - **No plain-text passwords.** Every password and every security answer in the
   dump is a `$2y$10$` bcrypt hash.
 
-## `legacy/`
+## Old schemas
 
-The three `.sql` files that were here at the start of the project now live in
-`legacy/` and are superseded: they disagreed with each other (different column
-sets for `users`, two tables that the code never queries). They are kept only so
-the history of the project is visible. Import `court_reservation_db.sql`, not
-those.
+Three earlier `.sql` files sat beside this one and disagreed with each other
+(different column sets for `users`, two tables the code never queries). They were
+moved to `database/legacy/` and then deleted from the working copy, because a
+file nobody imports is only a way to import the wrong thing. They are still
+reachable in the Git history if the old shape is ever needed.
 
 ## Verified
 

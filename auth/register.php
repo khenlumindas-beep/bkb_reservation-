@@ -5,6 +5,32 @@ require_once __DIR__ . '/../includes/validation.php';
 app_session_start();
 send_security_headers();
 
+// Live username availability (section 4.9). The form asks this same file with
+// ?username=..., so there is no second endpoint to keep in sync.
+if (isset($_GET['username'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+
+    $candidate = trim((string) $_GET['username']);
+    $format_error = validate_username($candidate);
+
+    // Only answer once the format is valid - the format rules are the field's job.
+    if ($format_error !== null) {
+        echo json_encode(['available' => null, 'message' => $format_error]);
+        exit;
+    }
+
+    $stmt = $pdo->prepare('SELECT 1 FROM users WHERE username = ? LIMIT 1');
+    $stmt->execute([$candidate]);
+    $taken = (bool) $stmt->fetchColumn();
+
+    echo json_encode([
+        'available' => !$taken,
+        'message'   => $taken ? 'That username is already taken.' : 'Username is available.',
+    ]);
+    exit;
+}
+
 $errors = [];
 $values = [];
 $answers = [];
@@ -338,7 +364,7 @@ include __DIR__ . '/../includes/header.php';
               data-max-username="<?php echo MAX_USERNAME_LENGTH; ?>"
               data-min-password="<?php echo MIN_PASSWORD_LENGTH; ?>"
               data-max-name="<?php echo MAX_NAME_LENGTH; ?>"
-              data-username-endpoint="<?php echo $base; ?>/auth/check_username.php">
+              data-username-endpoint="<?php echo $base; ?>/auth/register.php">
             <?php echo csrf_field(); ?>
             <input type="hidden" name="action" value="register">
             <div class="hp-field" aria-hidden="true">

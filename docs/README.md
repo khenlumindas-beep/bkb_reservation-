@@ -49,7 +49,7 @@ Failures 1–3 use tier 1 (19 s), 4–6 use tier 2 (38 s), 7 and above use tier 
 | Development Journal (Appendix C) | [development-journal.md](development-journal.md) |
 | Test accounts | [test-accounts.md](test-accounts.md) |
 | SQL dump | [../database/court_reservation_db.sql](../database/court_reservation_db.sql) — described in [../database/README.md](../database/README.md) |
-| Git repository | This folder; 30+ commits across four weeks, tags `checkpoint-1` … `checkpoint-4` |
+| Git repository | This folder; 40 commits across four weeks (12 October to 7 November 2026), tags `checkpoint-1` … `checkpoint-4` |
 
 ---
 
@@ -79,14 +79,14 @@ placeholders only, so the repository history contains no working secret.
 bkb_reservation/
 ├── index.php, privacy.php, logout.php, captcha_image.php
 ├── config.sample.php            placeholders only — safe to commit
-├── auth/                        register, verify, log-in, forgot, change password
-├── admin/                       reservations, monitoring dashboard, update, delete
+├── auth/                        register (and the username check), log-in, forgot, change password
+├── admin/                       reservations (list, edit, delete), monitoring dashboard
 ├── booking/                     court booking form
 ├── includes/                    database, security, validation, mailer, header/footer
-├── assets/                      style.css, security.js, main.js, images
+├── assets/                      style.css, security.js, main.js, one court photo
 ├── scripts/                     monitor.php (CLI only)
 ├── logs/                        mail log + deny-all .htaccess
-├── database/                    SQL dump + legacy schemas
+├── database/                    the SQL dump and its README
 ├── docs/                        this documentation package
 └── vendor/                      PHPMailer 6.12 (vendored, no Composer needed)
 ```
