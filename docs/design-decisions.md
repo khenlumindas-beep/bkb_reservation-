@@ -159,3 +159,11 @@ encryption is only as strong as the key: a leaked `encryption_key` in
 `C:/xampp/bkb_config/config.php` exposes every ID, which is why that file sits
 outside the web root and inside `.gitignore`, while a leaked password hash still
 has to be cracked.
+
+The key decision that follows from this: the key is 32 random bytes base64
+encoded in the external config, and `config.sample.php` holds only the string
+`change-this-to-a-long-random-secret-string`. Because the loader merges the
+sample with the real file, a missing override would have encrypted every ID with
+a value printed in this repository, so `app_config.php` now logs a warning while
+that placeholder is the key in use. The stored IDs were re-encrypted with the
+real key when it was added, which is why they still open on `account.php`.

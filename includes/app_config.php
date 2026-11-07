@@ -34,6 +34,16 @@ define('DB_USER', $APP['db_user']);
 define('DB_PASS', $APP['db_pass']);
 define('APP_ENCRYPTION_KEY', $APP['encryption_key']);
 
+// The sample file ships a placeholder key. If the real config does not override
+// it, the Government ID would be encrypted with a value printed in this repo,
+// so say so in the log instead of protecting nothing quietly.
+if (!defined('APP_USING_SAMPLE_KEY')) {
+    define('APP_USING_SAMPLE_KEY', APP_ENCRYPTION_KEY === 'change-this-to-a-long-random-secret-string');
+}
+if (APP_USING_SAMPLE_KEY) {
+    error_log('BKB: encryption_key is still the sample placeholder - set it in C:/xampp/bkb_config/config.php');
+}
+
 /* Mail - PHPMailer over SMTP (section 6.4) */
 define('SMTP_ENABLED', !empty($APP['smtp_enabled']));
 define('SMTP_HOST', (string) ($APP['smtp_host'] ?? '127.0.0.1'));

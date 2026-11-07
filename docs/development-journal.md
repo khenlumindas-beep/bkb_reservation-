@@ -142,9 +142,17 @@ and deleted the ruler afterwards. The dump was the other trap — the three old
 dumped the live schema once, and re-imported it into a scratch database to prove
 the counts matched before deleting the scratch. Finally I walked the whole Git
 history for the SMTP app password and the AES key to be sure nothing leaked.
+That walk is what found the worse problem: the loader merges `config.sample.php`
+with the real file, and the real file had no `encryption_key`, so every
+Government ID had been encrypted with the placeholder that is printed in the
+repository. I generated 32 random bytes into `C:/xampp/bkb_config/config.php`,
+re-encrypted the six rows with a one-shot script so nobody had to register
+again, made `app_config.php` write a warning to the log for as long as the
+placeholder is still the key, and regenerated the dump afterwards.
 
-**Commits this week:** 11 — the account page that decrypts the ID, the legacy
+**Commits this week:** 12 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
-then the seven documentation files.
+the seven documentation files, and the fix that moved the AES key out of the
+sample file and re-encrypted the stored IDs.
 
 **Next:** the live demo.

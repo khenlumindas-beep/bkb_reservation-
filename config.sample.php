@@ -20,7 +20,9 @@ return [
     'db_pass'         => '',
 
     // AES-256 key for the encrypted system field (Government ID).
-    // Replace with a long random string in the real config.
+    // This is only a placeholder: put a long random string in the real config.
+    // app_config.php logs a warning for as long as this placeholder is the key
+    // in use, so a missing override cannot pass silently.
     'encryption_key'  => 'change-this-to-a-long-random-secret-string',
 
     // Handout 6.4: mail leaves through PHPMailer + this SMTP account.
