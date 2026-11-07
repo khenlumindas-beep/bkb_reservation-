@@ -56,9 +56,16 @@ define('MAIL_FROM_NAME', (string) ($APP['mail_from_name'] ?? APP_NAME));
 
 define('APP_LOG_DIR', dirname(__DIR__) . '/logs');
 
-/* Seeded parameters - section 2.2 of the handout */
-define('SEED_D1', (int) $APP['D1']);
-define('SEED_D2', (int) $APP['D2']);
+/* Seeded parameters - section 2.2 of the handout.
+   D2 = last digit of the student number, D1 = second-to-last. The number is
+   typed once in the config; the digits are read from it so they cannot drift. */
+$seed_digits = preg_replace('/\D/', '', (string) ($APP['student_number'] ?? ''));
+if (strlen($seed_digits) < 2) {
+    error_log('BKB: student_number is missing or malformed in the config - falling back to the documented 2025-0055');
+    $seed_digits = '55';
+}
+define('SEED_D1', (int) $seed_digits[strlen($seed_digits) - 2]);
+define('SEED_D2', (int) $seed_digits[strlen($seed_digits) - 1]);
 define('MIN_USERNAME_LENGTH', 6 + (SEED_D1 % 3));
 define('MAX_USERNAME_LENGTH', 16 + (SEED_D2 % 5));
 define('MIN_PASSWORD_LENGTH', 8 + (SEED_D2 % 4));

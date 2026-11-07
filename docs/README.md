@@ -13,6 +13,8 @@ The first page holds the seed table (section 2.2) as required.
 Student number ends in **55**, so **D1 = 5** (second-to-last digit) and **D2 = 5** (last digit).
 Every value below is produced by the formulas at runtime in
 `includes/app_config.php`, so the code and this table can never drift apart.
+The config records the number itself (`'student_number' => '2025-0055'`) and the
+two digits are read from it, so there is no separate D1 or D2 to mistype.
 
 | Parameter | Formula | Example (D1=4, D2=7) | Mine |
 |---|---|---|---|
@@ -49,7 +51,7 @@ Failures 1–3 use tier 1 (20 s), 4–6 use tier 2 (40 s), 7 and above use tier 
 | Development Journal (Appendix C) | [development-journal.md](development-journal.md) — six template rows per week |
 | Test accounts | [test-accounts.md](test-accounts.md) |
 | SQL dump | [../database/court_reservation_db.sql](../database/court_reservation_db.sql) — described in [../database/README.md](../database/README.md) |
-| Git repository | This folder; 48 commits across four weeks (12 October to 8 November 2026), tags `checkpoint-1` … `checkpoint-4` |
+| Git repository | This folder; 49 commits across four weeks (12 October to 8 November 2026), tags `checkpoint-1` … `checkpoint-4` |
 
 ---
 

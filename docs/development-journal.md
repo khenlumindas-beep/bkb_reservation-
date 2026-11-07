@@ -199,7 +199,10 @@ a 9-minute idle timer, a 15-failure block and the questions Q8, Q3, Q5. Replacin
 the two digits re-derived all of it at once — 9, 8–16, 25, 20/40/80, 5 minutes,
 5 minutes, 13 — so I re-seeded the demo accounts' questions to Q6, Q1 and Q3 and
 brought the seed table, threat model, mapping, design decisions and this journal
-into line.
+into line. The config now holds the number itself (`'student_number' => '2025-0055'`)
+and `app_config.php` reads its last two digits, so the example cannot be typed back
+in; the registration form also tells the visitor to use their student number for
+the ID Number field, which is where the number appears in the running system.
 
 **Where I got stuck, and how I solved it.** The layout has to fit 1280×720 and 1920×916
 without a scrollbar, and measuring that headlessly was awkward: Chrome's
@@ -252,7 +255,7 @@ printed in the repository — the feature worked while protecting nothing. That 
 why `app_config.php` now writes a warning for as long as the placeholder is the
 key, and why I re-encrypted the rows instead of leaving them.
 
-**Commits this week:** 21 — the account page that decrypts the ID, the legacy
+**Commits this week:** 22 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -265,6 +268,8 @@ found together with the re-dump that carries the new demo inbox, the journal
 rewritten to the six fields of the Appendix C template, and the tidy that
 deleted a rehearsal sheet no deliverable asked for, so `docs/` now holds exactly
 the section 16.2 package and nothing else, and the seed correction that replaced
-the handout's example digits with my own and re-seeded the demo questions.
+the handout's example digits with my own and re-seeded the demo questions,
+and the change that keeps the student number in the config and reads D1 and D2
+from it.
 
 **Next:** the live demo.
