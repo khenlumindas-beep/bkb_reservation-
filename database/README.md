@@ -16,7 +16,7 @@ mysqldump -u root --single-transaction --skip-lock-tables \
 
 `--single-transaction` takes a consistent snapshot without locking the tables,
 and `--databases` writes the `CREATE DATABASE` line, so the dump can be imported
-on a machine where the database does not exist yet. The file is 27,536 bytes.
+on a machine where the database does not exist yet. The file is 28,437 bytes.
 
 ## How to import
 
@@ -46,7 +46,7 @@ into a scratch database and comparing table by table.
 | `security_questions` | 6 | The three questions chosen for each account (seed: Q8, Q3, Q5), with the answer stored as a bcrypt hash of the lowercased text |
 | `reservations` | 5 | Court bookings — date, start and end time, full or half court, team name, status |
 | `otp_codes` | 10 | Issued codes: registration, log-in and reset, with expiry, used flag and attempt counter |
-| `activity_log` | 66 | The audit trail from section 13.4 — event type, username, IP, browser, detail, timestamp |
+| `activity_log` | 70 | The audit trail from section 13.4 — event type, username, IP, browser, detail, timestamp |
 | `security_flags` | 5 | Rows written by `scripts/monitor.php` and by the lockout logic, one per day per condition |
 | `password_history` | 9 | The last three password hashes per account, which is what refuses reuse |
 | `ip_blocks` | 5 | Addresses blocked after 15 failed log-ins in 10 minutes, with the expiry of the block |
@@ -82,7 +82,7 @@ The dump was imported into a scratch database `bkb_reload_check` and the eight
 tables matched the source exactly:
 
 ```
-users 6 · security_questions 6 · otp_codes 10 · activity_log 66
+users 6 · security_questions 6 · otp_codes 10 · activity_log 70
 security_flags 5 · ip_blocks 5 · password_history 9 · reservations 5
 ```
 

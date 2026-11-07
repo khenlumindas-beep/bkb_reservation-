@@ -177,15 +177,20 @@ Government ID had been encrypted with the placeholder that is printed in the
 repository. I generated 32 random bytes into `C:/xampp/bkb_config/config.php`,
 re-encrypted the six rows with a one-shot script so nobody had to register
 again, made `app_config.php` write a warning to the log for as long as the
-placeholder is still the key, and regenerated the dump afterwards.
+placeholder is still the key, and regenerated the dump afterwards. Rehearsing
+registration end to end then caught a rule that was too strict: every address
+field demanded Title Case word by word, so a real province — `Agusan del Norte` —
+was refused. The rule now lets `del`, `de`, `la` and `ng` stay small after the
+first word, in PHP and in `security.js` alike.
 
-**Commits this week:** 15 — the account page that decrypts the ID, the legacy
+**Commits this week:** 16 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
 helper endpoints into the pages they serve and deleted what nothing used,
 the folder tidy that moved log-out, the CAPTCHA and the account page into
-`auth/` and `user/`, and the audit that restored the missing fourth system
-field.
+`auth/` and `user/`, the audit that restored the missing fourth system
+field, and the end-to-end registration test that relaxed the Title Case rule
+for place-name connectors.
 
 **Next:** the live demo.

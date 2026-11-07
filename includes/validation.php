@@ -145,7 +145,9 @@ function validate_titlecase(string $value, string $label): ?string
     if (strpos($value, '  ') !== false) {
         return 'Double space is not allowed.';
     }
-    if (!preg_match('/^[A-Z][a-z]*(?: [A-Z][a-z]*)*$/', $value)) {
+    // Real place names keep their connector words small - "Agusan del Norte",
+    // "Davao de Oro" - so those few may stay lowercase after the first word.
+    if (!preg_match('/^[A-Z][a-z]*(?: (?:[A-Z][a-z]*|del|de|la|ng))*$/', $value)) {
         return "{$label} must be in Title Case.";
     }
     return null;

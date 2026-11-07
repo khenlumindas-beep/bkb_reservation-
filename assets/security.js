@@ -171,6 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
             nameMax: parseInt(tabForm.dataset.maxName || '27', 10),
         };
         const titleCase = /^[A-Z][a-z]*(?: [A-Z][a-z]*)*$/;
+        // Place names keep their connectors small: "Agusan del Norte", "Davao de Oro".
+        const placeCase = /^[A-Z][a-z]*(?: (?:[A-Z][a-z]*|del|de|la|ng))*$/;
 
         const nameRule = (label, required) => (value) => {
             if (!value) return required ? label + ' is required.' : '';
@@ -190,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (value.length < 2 || value.length > 50) return label + ' must be 2 to 50 characters.';
             if (!/^[A-Za-z ]+$/.test(value)) return label + ' may contain letters and spaces only.';
             if (value.indexOf('  ') !== -1) return 'Double space is not allowed.';
-            if (!titleCase.test(value)) return label + ' must be in Title Case.';
+            if (!placeCase.test(value)) return label + ' must be in Title Case.';
             return '';
         };
 

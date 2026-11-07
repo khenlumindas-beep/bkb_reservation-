@@ -48,7 +48,7 @@ failed.
 | Barangay / Municipality / City / Province / Country | shorter than 2 or longer than 50 | `{label} must be 2 to 50 characters.` |
 | Barangay / Municipality / City / Province / Country | anything but letters and spaces | `{label} may contain letters and spaces only.` |
 | Barangay / Municipality / City / Province / Country | two spaces in a row | `Double space is not allowed.` |
-| Barangay / Municipality / City / Province / Country | not Title Case | `{label} must be in Title Case.` |
+| Barangay / Municipality / City / Province / Country | not Title Case (the connector words `del`, `de`, `la`, `ng` may stay small, as in `Agusan del Norte`) | `{label} must be in Title Case.` |
 | ZIP Code | empty | `ZIP Code is required.` |
 | ZIP Code | not exactly 4 digits | `ZIP Code must be exactly 4 digits.` |
 | Jersey Number | empty | `Jersey Number is required.` |
