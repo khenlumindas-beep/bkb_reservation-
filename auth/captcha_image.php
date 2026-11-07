@@ -10,7 +10,7 @@
  * HTML - a script has to actually look at the picture.
  */
 
-require_once __DIR__ . '/includes/security.php';
+require_once __DIR__ . '/../includes/security.php';
 
 app_session_start();
 

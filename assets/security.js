@@ -428,7 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Idle session warning one minute before the server-side timeout (8.4)
     const idleMinutes = parseInt(document.body.dataset.idleMinutes || '0', 10);
     if (idleMinutes > 0) {
-        const logoutUrl = document.body.dataset.idleLogout || 'logout.php';
+        const logoutUrl = document.body.dataset.idleLogout || 'auth/logout.php';
         const limitMs = idleMinutes * 60 * 1000;
         const warnMs = 60 * 1000;
         let last = Date.now();

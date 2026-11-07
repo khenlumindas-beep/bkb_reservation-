@@ -385,7 +385,7 @@ function password_strength(string $password): string
 /*
  * Section 07 of the handout: a 5-6 character code, drawn as a distorted
  * image, kept in the session and compared case-insensitively.
- * captcha_image.php draws the picture; captcha_verify() throws the code
+ * auth/captcha_image.php draws the picture; captcha_verify() throws the code
  * away after one use so it cannot be replayed.
  */
 

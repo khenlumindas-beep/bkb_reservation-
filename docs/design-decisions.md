@@ -69,7 +69,7 @@ No. The page has already been sent to the browser, so JavaScript that blocks
 with the same cookie, and a cached copy can survive Log-out on a shared
 computer. What actually protects the page is on the server: every protected
 script calls `require_login()`/`require_admin()` before it queries anything,
-`logout.php` empties `$_SESSION`, expires the cookie and calls
+`auth/logout.php` empties `$_SESSION`, expires the cookie and calls
 `session_destroy()`, so the old cookie has no session behind it, and
 `send_security_headers()` adds `Cache-Control: no-store` to signed-in pages so
 the browser cannot redisplay them from cache. After Log-out the back button
@@ -154,7 +154,7 @@ that value has to be shown back to its owner intact, and a hash would destroy it
 Concretely, `password_hash()` (bcrypt, random salt) guards the `password`,
 `answer1..3` and `code_hash` columns, while `encrypt_field()` (AES-256-CBC,
 `openssl_encrypt`, random IV stored with the ciphertext) guards `gov_id_enc`,
-which `account.php` decrypts for the signed-in owner only. The trade-off is that
+which `user/account.php` decrypts for the signed-in owner only. The trade-off is that
 encryption is only as strong as the key: a leaked `encryption_key` in
 `C:/xampp/bkb_config/config.php` exposes every ID, which is why that file sits
 outside the web root and inside `.gitignore`, while a leaked password hash still
@@ -166,4 +166,4 @@ encoded in the external config, and `config.sample.php` holds only the string
 sample with the real file, a missing override would have encrypted every ID with
 a value printed in this repository, so `app_config.php` now logs a warning while
 that placeholder is the key in use. The stored IDs were re-encrypted with the
-real key when it was added, which is why they still open on `account.php`.
+real key when it was added, which is why they still open on `user/account.php`.

@@ -485,7 +485,7 @@ code {
     align-items: center;
     min-height: 76vh;
     padding: 96px 0 88px;
-    background-image: url('../basketball_hero.jpg');
+    background-image: url('basketball_hero.jpg');
     background-size: cover;
     background-position: center 35%;
     overflow: hidden;
@@ -973,7 +973,7 @@ select.has-error,
 .auth-aside {
     position: relative;
     border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-    background-image: url('../basketball_hero.jpg');
+    background-image: url('basketball_hero.jpg');
     background-size: cover;
     background-position: center;
     overflow: hidden;

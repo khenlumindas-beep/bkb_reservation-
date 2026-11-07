@@ -11,16 +11,16 @@ education, genetic or sexual life, or a government-issued identifier).
 
 | Field | Group | Why the system needs it | How it is protected |
 |---|---|---|---|
-| `registration_id` (ID Number, e.g. 2026-0147) | Personal | Primary key. Identifies the player and stops the same person registering twice (`This ID Number is already registered.`). | Never shown to other users; owner sees it on `account.php`. |
+| `registration_id` (ID Number, e.g. 2026-0147) | Personal | Primary key. Identifies the player and stops the same person registering twice (`This ID Number is already registered.`). | Never shown to other users; owner sees it on `user/account.php`. |
 | `username` | Personal | The name the player signs in with; unique so accounts cannot collide. | Compared with prepared statements; identical error message for wrong user and wrong password. |
 | `password` | Credential (treated as sensitive) | Authenticates the player. | bcrypt hash with per-hash salt (`$2y$10$`), never stored or logged in plain text. |
 | `first_name`, `middle_name`, `family_name`, `extension` | Personal | Names the reservation and lets the court marshal identify who is playing. | Validated, escaped on output; visible to the owner and on admin reservation pages. |
-| `birthdate`, `age` | Personal | The system may only accept players who are 18 or older; age is derived from the birthdate on the server. | Owner-only on `account.php`; not displayed on public pages. |
+| `birthdate`, `age` | Personal | The system may only accept players who are 18 or older; age is derived from the birthdate on the server. | Owner-only on `user/account.php`; not displayed on public pages. |
 | `purok_street`, `barangay`, `municipal_city`, `province`, `country`, `zip_code` | Personal | Residency check (the court is for residents of the barangay/city) and a postal address for official notices. | Owner-only; escaped wherever shown. |
 | `email` | Personal | Destination for the registration OTP, the log-in OTP and the security alert emails — the only channel that reaches the real owner. | Unique, validated, lowercased; never shown to other users. |
 | `jersey_number` | Personal (low sensitivity) | Identifies the player on the court sheet. | Owner and admin only. |
 | `emergency_contact` | Personal — belongs to **another person** | Contacted only if the player is injured on the court. The player is told to give this number with that person's knowledge. | Owner and admin only; never used for marketing or sign-in. |
-| `gov_id` → `gov_id_enc` | **Sensitive personal information** (government-issued identifier) | Proves the account belongs to a real, identified person, as the handout requires for a verified player account. | AES-256-CBC with a random IV per value; the database holds ciphertext only; decrypted on `account.php` for the signed-in owner alone, never for admins. |
+| `gov_id` → `gov_id_enc` | **Sensitive personal information** (government-issued identifier) | Proves the account belongs to a real, identified person, as the handout requires for a verified player account. | AES-256-CBC with a random IV per value; the database holds ciphertext only; decrypted on `user/account.php` for the signed-in owner alone, never for admins. |
 | `security_questions.answer1..3` | Personal (can reveal family/school details) | The fallback proof of identity when a player forgets the password. | bcrypt hash of the lowercased answer; never displayed back to anyone. |
 | `otp_codes.code_hash` | Credential | The one-time code that proves control of the email address. | Hashed, single-use, expires in 4 minutes, wrong-attempt limit per code. |
 | `activity_log`: `ip_address`, `user_agent`, `username_typed`, `event_type`, `created_at` | Personal (device and network identifiers) | Security monitoring: detecting brute force, lockouts, CSRF and bot registrations, and answering "who did what, from where". | Read-only page for admins; values escaped before display; no plain-text credentials in any row. |
@@ -36,7 +36,7 @@ education, genetic or sexual life, or a government-issued identifier).
   nothing else. The Government ID is not used to log in, the emergency contact
   is not used for announcements, and the address is not published.
 - **Least privilege and access.** A player sees only their own record on
-  `account.php`. Admins see reservations and the security dashboard, never a
+  `user/account.php`. Admins see reservations and the security dashboard, never a
   player's Government ID or security answers. Nobody can read a password or an
   answer, because only hashes are stored.
 - **Storage and transfer.** Data lives in the local MySQL database on the
@@ -55,7 +55,7 @@ education, genetic or sexual life, or a government-issued identifier).
   a private configuration file outside the web root, and no PHP/SQL error text
   shown to users.
 - **Rights of the data subject.** A player may ask to see their record (already
-  available on `account.php`), correct it, object to a use, or have the account
+  available on `user/account.php`), correct it, object to a use, or have the account
   erased. Requests go to the system administrator, who can edit reservations
   through the admin pages and remove an account on request. Erasure removes the
   user row, the security questions, the OTPs and the password history; the

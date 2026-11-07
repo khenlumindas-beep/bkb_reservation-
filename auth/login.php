@@ -247,7 +247,7 @@ include __DIR__ . '/../includes/header.php';
                     <div class="field">
                         <label class="field-label" for="captcha">CAPTCHA</label>
                         <div class="captcha-row">
-                            <img src="<?php echo $base; ?>/captcha_image.php?t=<?php echo uniqid(); ?>"
+                            <img src="<?php echo $base; ?>/auth/captcha_image.php?t=<?php echo uniqid(); ?>"
                                  alt="CAPTCHA image" class="captcha-img" data-captcha>
                             <button type="button" class="captcha-refresh" data-captcha-refresh>New code</button>
                         </div>

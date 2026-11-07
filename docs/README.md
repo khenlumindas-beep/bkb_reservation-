@@ -49,7 +49,7 @@ Failures 1–3 use tier 1 (19 s), 4–6 use tier 2 (38 s), 7 and above use tier 
 | Development Journal (Appendix C) | [development-journal.md](development-journal.md) |
 | Test accounts | [test-accounts.md](test-accounts.md) |
 | SQL dump | [../database/court_reservation_db.sql](../database/court_reservation_db.sql) — described in [../database/README.md](../database/README.md) |
-| Git repository | This folder; 40 commits across four weeks (12 October to 7 November 2026), tags `checkpoint-1` … `checkpoint-4` |
+| Git repository | This folder; 41 commits across four weeks (12 October to 7 November 2026), tags `checkpoint-1` … `checkpoint-4` |
 
 ---
 
@@ -77,13 +77,16 @@ placeholders only, so the repository history contains no working secret.
 
 ```
 bkb_reservation/
-├── index.php, privacy.php, logout.php, captcha_image.php
+├── index.php                    landing page
+├── privacy.php                  privacy notice (RA 10173)
 ├── config.sample.php            placeholders only — safe to commit
-├── auth/                        register (and the username check), log-in, forgot, change password
+├── auth/                        register (and the username check), log-in, forgot
+│                                password, change password, log out, CAPTCHA image
+├── user/                        my account (owner-only, decrypts the Government ID)
 ├── admin/                       reservations (list, edit, delete), monitoring dashboard
 ├── booking/                     court booking form
 ├── includes/                    database, security, validation, mailer, header/footer
-├── assets/                      style.css, security.js, main.js, one court photo
+├── assets/                      style.css, security.js, main.js, the court photo
 ├── scripts/                     monitor.php (CLI only)
 ├── logs/                        mail log + deny-all .htaccess
 ├── database/                    the SQL dump and its README

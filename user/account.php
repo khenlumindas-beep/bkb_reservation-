@@ -1,14 +1,11 @@
 <?php
-require_once __DIR__ . '/includes/database.php';
-require_once __DIR__ . '/includes/security.php';
+require_once __DIR__ . '/../includes/database.php';
+require_once __DIR__ . '/../includes/security.php';
 app_session_start();
 send_security_headers();
 
 // Owner-only page: no session, no data.
-if (empty($_SESSION['user_id'])) {
-    header('Location: auth/login.php');
-    exit;
-}
+require_login();
 
 $stmt = $pdo->prepare('SELECT * FROM users WHERE registration_id = ?');
 $stmt->execute([$_SESSION['user_id']]);
@@ -16,7 +13,7 @@ $me = $stmt->fetch();
 
 if (!$me) {
     unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['role'], $_SESSION['full_name']);
-    header('Location: auth/login.php');
+    header('Location: ../auth/login.php');
     exit;
 }
 
@@ -25,7 +22,7 @@ if (!$me) {
 $gov_id = decrypt_field($me['gov_id_enc']);
 
 $page_title = 'My Account - ' . APP_NAME;
-include __DIR__ . '/includes/header.php';
+include __DIR__ . '/../includes/header.php';
 ?>
 
 <main class="container">
@@ -97,9 +94,9 @@ include __DIR__ . '/includes/header.php';
 
     <p class="text-muted">
         Need a new password? Log out, then use
-        <a class="link-primary" href="auth/forgot_password.php">Forgot Password</a>
+        <a class="link-primary" href="../auth/forgot_password.php">Forgot Password</a>
         on the log-in page.
     </p>
 </main>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/../includes/footer.php'; ?>

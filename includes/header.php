@@ -32,7 +32,7 @@ $body_class = $body_class ?? '';
 $idle_attrs = '';
 if (!empty($_SESSION['user_id'])) {
     $idle_attrs = ' data-idle-minutes="' . (int) IDLE_TIMEOUT_MINUTES . '"'
-        . ' data-idle-logout="' . $base . '/logout.php"';
+        . ' data-idle-logout="' . $base . '/auth/logout.php"';
 }
 ?>
 <body<?php echo $body_class !== '' ? ' class="' . esc($body_class) . '"' : ''; ?><?php echo $idle_attrs; ?>>
@@ -61,12 +61,12 @@ if (!empty($_SESSION['user_id'])) {
                     <span class="nav-welcome">Hi, <?php echo esc($_SESSION['username'] ?? ''); ?></span>
                     <a href="<?php echo $base; ?>/index.php">Home</a>
                     <a href="<?php echo $base; ?>/booking/book.php">Book</a>
-                    <a href="<?php echo $base; ?>/account.php">My account</a>
+                    <a href="<?php echo $base; ?>/user/account.php">My account</a>
                     <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
                         <a href="<?php echo $base; ?>/admin/dashboard.php">Dashboard</a>
                         <a href="<?php echo $base; ?>/admin/admin.php">Reservations</a>
                     <?php endif; ?>
-                    <a href="<?php echo $base; ?>/logout.php" class="nav-ghost">Log out</a>
+                    <a href="<?php echo $base; ?>/auth/logout.php" class="nav-ghost">Log out</a>
                 <?php else: ?>
                     <a href="<?php echo $base; ?>/index.php">Home</a>
                     <?php if ($current_page !== 'register.php'): ?>

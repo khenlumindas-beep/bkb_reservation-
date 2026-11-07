@@ -52,7 +52,7 @@ and `auth/register.php` calls them and prints each message under its own field.
 The same rules were mirrored in `assets/security.js` so the player sees a problem
 before submitting, with a comment saying the server is the authority. Added the
 privacy consent checkbox with `consent_at`, the honeypot field `website`, the
-CAPTCHA drawn by `captcha_image.php` and verified on the server, and the 6-digit
+CAPTCHA drawn by `auth/captcha_image.php` and verified on the server, and the 6-digit
 registration OTP with a 4-minute expiry, a resend cooldown and an attempt limit.
 Answers are hashed after lowercasing.
 
@@ -121,7 +121,7 @@ update, reservation delete, and the monitoring script.
 **What I did.** Closed the last gaps: security headers on every response,
 `Cache-Control: no-store` for signed-in pages, direct-access rules in
 `.htaccess`, `display_errors` off with PHP writing to a log outside `htdocs`,
-AES-256-CBC for the Government ID, and a new owner-only `account.php` that
+AES-256-CBC for the Government ID, and a new owner-only `user/account.php` that
 decrypts the ID for the person signed in — nothing displayed it before, so
 "decrypt only to show it to its owner" was not actually demonstrable. Built the
 read-only admin dashboard (counts, top failed usernames, flags, a filterable log
@@ -141,6 +141,16 @@ the top of the browser — a stray `?>` — which the rewrite removed. Two unuse
 court photos (1.9 MB) and the three old `.sql` files went with it. Nothing that
 was still included or linked was deleted; I grepped every reference first.
 
+The next pass was the folder layout itself. The root had grown to hold pages for
+three different areas, so `logout.php`, `captcha_image.php` and `account.php`
+moved to the folders they belong to — `auth/` and a new `user/` — and the court
+photo moved next to the stylesheet that uses it, so `assets/` is the only place
+to look for a static file. The root now holds `index.php`, `privacy.php` and the
+configuration sample and nothing else: if a file is not one of those three, its
+folder says what it is for. Every reference was repointed, and I proved it by
+fetching each page over HTTP — the CAPTCHA image, the log-out redirect and the
+signed-in account page that decrypts the Government ID all still answer.
+
 **Problems and how I solved them.** The layout has to fit 1280×720 and 1920×916
 without a scrollbar, and measuring that headlessly was awkward: Chrome's
 `--window-size` includes 152 px of window chrome, so my first screenshots were
@@ -159,10 +169,12 @@ re-encrypted the six rows with a one-shot script so nobody had to register
 again, made `app_config.php` write a warning to the log for as long as the
 placeholder is still the key, and regenerated the dump afterwards.
 
-**Commits this week:** 13 — the account page that decrypts the ID, the legacy
+**Commits this week:** 14 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
-sample file and re-encrypted the stored IDs, and the cleanup that folded four
-helper endpoints into the pages they serve and deleted what nothing used.
+sample file and re-encrypted the stored IDs, the cleanup that folded four
+helper endpoints into the pages they serve and deleted what nothing used, and
+the folder tidy that moved log-out, the CAPTCHA and the account page into
+`auth/` and `user/`.
 
 **Next:** the live demo.
