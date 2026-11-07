@@ -103,6 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'email'            => strtolower(trim($_POST['email'] ?? '')),
                 'username'         => trim($_POST['username'] ?? ''),
                 'jersey_number'    => trim($_POST['jersey_number'] ?? ''),
+                'skill_level'      => trim($_POST['skill_level'] ?? ''),
                 'emergency_contact'=> trim($_POST['emergency_contact'] ?? ''),
                 'gov_id'           => trim($_POST['gov_id'] ?? ''),
             ];
@@ -150,6 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $errors['password_confirm'] = 'Passwords do not match.';
                 }
                 $errors['jersey_number'] = validate_jersey($values['jersey_number']);
+                $errors['skill_level'] = validate_skill_level($values['skill_level']);
                 $errors['emergency_contact'] = validate_emergency_contact($values['emergency_contact']);
                 $errors['gov_id'] = validate_gov_id($values['gov_id']);
                 foreach ([1, 2, 3] as $slot) {
@@ -187,8 +189,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'INSERT INTO users
                              (registration_id, username, password, first_name, middle_name, family_name, extension,
                               birthdate, age, purok_street, barangay, municipal_city, province, country, zip_code,
-                              email, role, email_verified, consent_at, jersey_number, emergency_contact, gov_id_enc)
-                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), ?, ?, ?)'
+                              email, role, email_verified, consent_at, jersey_number, skill_level,
+                              emergency_contact, gov_id_enc)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), ?, ?, ?, ?)'
                         );
                         $insert->execute([
                             $values['registration_id'],
@@ -209,6 +212,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $values['email'],
                             'user',
                             $values['jersey_number'],
+                            $values['skill_level'],
                             $values['emergency_contact'],
                             encrypt_field($values['gov_id']),
                         ]);
@@ -257,7 +261,7 @@ $form_tabs = [
     'details' => [
         'registration_id', 'first_name', 'middle_name', 'family_name', 'extension', 'birthdate',
         'purok_street', 'barangay', 'municipal_city', 'province', 'country', 'zip_code',
-        'jersey_number', 'emergency_contact', 'gov_id',
+        'jersey_number', 'skill_level', 'emergency_contact', 'gov_id',
     ],
     'account' => [
         'email', 'username', 'password', 'password_confirm',
@@ -462,6 +466,16 @@ include __DIR__ . '/../includes/header.php';
                         <label>Jersey Number <span class="required-star">*</span></label>
                         <input type="text" name="jersey_number" inputmode="numeric" maxlength="2" value="<?php echo esc($values['jersey_number'] ?? ''); ?>" required>
                         <?php if (!empty($errors['jersey_number'])): ?><div class="field-error"><?php echo esc($errors['jersey_number']); ?></div><?php endif; ?>
+                    </div>
+                    <div class="form-group">
+                        <label>Skill Level <span class="required-star">*</span></label>
+                        <select name="skill_level" required>
+                            <option value="">Choose your level</option>
+                            <?php foreach (SKILL_LEVELS as $level): ?>
+                                <option value="<?php echo esc($level); ?>"<?php echo ($values['skill_level'] ?? '') === $level ? ' selected' : ''; ?>><?php echo esc($level); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php if (!empty($errors['skill_level'])): ?><div class="field-error"><?php echo esc($errors['skill_level']); ?></div><?php endif; ?>
                     </div>
                     <div class="form-group">
                         <label>Emergency Contact Number <span class="required-star">*</span></label>

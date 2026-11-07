@@ -71,6 +71,10 @@ include __DIR__ . '/../includes/header.php';
                     <td><?php echo esc((string) $me['jersey_number']); ?></td>
                 </tr>
                 <tr>
+                    <td>Skill level</td>
+                    <td><?php echo esc($me['skill_level'] !== null && $me['skill_level'] !== '' ? (string) $me['skill_level'] : '—'); ?></td>
+                </tr>
+                <tr>
                     <td>Emergency contact</td>
                     <td><?php echo esc((string) $me['emergency_contact']); ?></td>
                 </tr>

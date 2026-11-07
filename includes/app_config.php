@@ -71,6 +71,10 @@ define('OTP_EXPIRY_MINUTES', 3 + (SEED_D2 % 3));
 define('IDLE_TIMEOUT_MINUTES', 5 + (SEED_D1 % 5));
 define('IP_BLOCK_THRESHOLD', 8 + SEED_D2);
 
+/* Section 4.2: the system's own fields. Skill Level is the dropdown kind, so the
+   server checks every posted value against this list - a dropdown can be faked. */
+define('SKILL_LEVELS', ['Beginner', 'Intermediate', 'Advanced']);
+
 /* Security question bank - section 5 */
 $question_bank = [
     1 => 'What was the name of your first pet?',

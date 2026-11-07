@@ -151,6 +151,16 @@ folder says what it is for. Every reference was repointed, and I proved it by
 fetching each page over HTTP — the CAPTCHA image, the log-out redirect and the
 signed-in account page that decrypts the Government ID all still answer.
 
+The audit before submission found one thing missing rather than broken: section
+2.1 asks for at least four system fields of three different kinds, and my
+registration only collected three. The `users` table still had an unused
+`skill_level` column, and the older seed rows carried Beginner / Intermediate /
+Advanced, so the dropdown had been designed and later lost. I put it back, made
+the server check the posted value against the three allowed values (a dropdown
+can be faked with the browser tools, so the list cannot live only in HTML),
+mirrored the rule in `security.js`, added both messages to the mapping and
+justified the field in the Privacy note. Four fields, three kinds.
+
 **Problems and how I solved them.** The layout has to fit 1280×720 and 1920×916
 without a scrollbar, and measuring that headlessly was awkward: Chrome's
 `--window-size` includes 152 px of window chrome, so my first screenshots were
@@ -169,12 +179,13 @@ re-encrypted the six rows with a one-shot script so nobody had to register
 again, made `app_config.php` write a warning to the log for as long as the
 placeholder is still the key, and regenerated the dump afterwards.
 
-**Commits this week:** 14 — the account page that decrypts the ID, the legacy
+**Commits this week:** 15 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
-helper endpoints into the pages they serve and deleted what nothing used, and
+helper endpoints into the pages they serve and deleted what nothing used,
 the folder tidy that moved log-out, the CAPTCHA and the account page into
-`auth/` and `user/`.
+`auth/` and `user/`, and the audit that restored the missing fourth system
+field.
 
 **Next:** the live demo.

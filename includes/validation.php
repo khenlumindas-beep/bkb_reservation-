@@ -212,6 +212,17 @@ function validate_password(string $password): ?string
     return null;
 }
 
+function validate_skill_level(?string $value): ?string
+{
+    if ($value === null || $value === '') {
+        return 'Please choose your skill level.';
+    }
+    if (!in_array($value, SKILL_LEVELS, true)) {
+        return 'Please select a valid skill level.';
+    }
+    return null;
+}
+
 function validate_answer(string $value, string $label): ?string
 {
     if ($value === '') {

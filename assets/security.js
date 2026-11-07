@@ -239,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
             country: placeRule('Country'),
             zip_code: (v) => (!v ? 'ZIP Code is required.' : (/^\d{4}$/.test(v) ? '' : 'ZIP Code must be exactly 4 digits.')),
             jersey_number: (v) => (!v ? 'Jersey Number is required.' : (/^\d{1,2}$/.test(v) ? '' : 'Jersey Number must be 1 or 2 digits.')),
+            skill_level: (v) => (v ? '' : 'Please choose your skill level.'),
             emergency_contact: (v) => (!v ? 'Emergency Contact Number is required.' : (/^09\d{9}$/.test(v) ? '' : 'Contact number must be 11 digits and start with 09.')),
             gov_id: (v) => (!v ? 'Government ID is required.' : (/^\d{4}-\d{4}-\d{4}$/.test(v) ? '' : 'Government ID must follow the format xxxx-xxxx-xxxx.')),
             email: (v) => {

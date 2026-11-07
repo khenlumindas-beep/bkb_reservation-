@@ -53,6 +53,8 @@ failed.
 | ZIP Code | not exactly 4 digits | `ZIP Code must be exactly 4 digits.` |
 | Jersey Number | empty | `Jersey Number is required.` |
 | Jersey Number | not 1 or 2 digits | `Jersey Number must be 1 or 2 digits.` |
+| Skill Level | nothing chosen | `Please choose your skill level.` |
+| Skill Level | a value that is not in the dropdown | `Please select a valid skill level.` |
 | Emergency Contact | empty | `Emergency Contact Number is required.` |
 | Emergency Contact | not 11 digits starting with `09` | `Contact number must be 11 digits and start with 09.` |
 | Government ID | empty | `Government ID is required.` |
