@@ -56,7 +56,7 @@ Protections 1–4, 8–10, 12–13:
 
 ```
 index 200 | x-frame=DENY | nosniff=yes | httponly=yes | samesite=Lax
-/auth/change_password.php  403   (reached only through Forgot Password)
+/auth/change_password.php  302 auth/forgot_password.php   (reached only through Forgot Password)
 /logs/mail.log             403
 /includes/security.php     403
 /database/court_reservation_db.sql 403

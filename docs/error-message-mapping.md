@@ -108,7 +108,7 @@ Browser-only helpers (they never replace the server rule):
 | Forgot Password: wrong answers exhausted | `Too many failed attempts. Please wait N seconds.` | `forgot_password.php` |
 | Forgot Password: reset must restart | `Please start the reset again.` | `forgot_password.php` |
 | Reset OTP accepted | `A 6-digit reset code was sent to your email.` | `forgot_password.php` |
-| Change Password opened directly | HTTP 403, heading `Access denied`, text `You must complete Forgot Password before you can change your password.` | `change_password.php` |
+| Change Password opened directly | HTTP 302 to Forgot Password, notice `Please complete Forgot Password before changing your password.` | `change_password.php` |
 | Change Password: boxes differ | `Mismatch Password.` | `change_password.php` |
 | Change Password: matches the current or a recent password | `You cannot reuse a recent password.` | `change_password.php` |
 | Change Password saved | `Successfully Change Password. You can log in now.` | `change_password.php` → log-in page |

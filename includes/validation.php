@@ -208,7 +208,9 @@ function validate_password(string $password): ?string
     if (strlen($password) > 64) {
         return 'Password must be at most 64 characters.';
     }
-    if (!preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+    // "Weak cannot be submitted" - and Weak is decided by the same rule the
+    // meter shows, so the browser and the server cannot disagree.
+    if (password_strength($password) === 'Weak') {
         return 'Password is too weak. Use letters and numbers.';
     }
     return null;

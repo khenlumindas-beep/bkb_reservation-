@@ -60,7 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     );
                     $pdo->prepare('UPDATE users SET last_login = NOW() WHERE registration_id = ?')->execute([$pending]);
                     log_event($pdo, 'LOGIN_SUCCESS', $user['username'], $pending);
-                    header('Location: ../index.php');
+                    // Figure 1 ends at the dashboard: admins go straight there.
+                    header('Location: ' . ($_SESSION['role'] === 'admin' ? '../admin/dashboard.php' : '../index.php'));
                     exit;
                 }
                 $error = $result['msg'];

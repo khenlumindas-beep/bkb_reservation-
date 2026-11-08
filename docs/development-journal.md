@@ -89,8 +89,8 @@ the account on the 3rd, 6th and 9th failure for 19, 38 and 76 seconds, and
 any account. `send_alert_email()` warns the owner about failed log-ins and about
 password changes. The Forgot Password flow walks username → one of the stored
 questions → OTP and only then sets the `reset_verified` session flag that
-`change_password.php` demands; without it the page answers 403. Every event in
-section 13.4 goes through `log_event()` with time, IP and browser.
+`change_password.php` demands; without it the page is not reachable at all.
+Every event in section 13.4 goes through `log_event()` with time, IP and browser.
 
 **Problems and how I solved them.** Testing lockouts by hand is slow, so I wrote
 a small harness that posts 16 wrong passwords from one address and printed the
@@ -102,8 +102,9 @@ an account they cannot log into; I changed it so only a wrong password counts.
 The second problem was the reset gate: my first version set `reset_verified` as
 soon as the username was typed, so typing the URL opened Change Password. Moving
 the flag to the end of the OTP step, adding a 600-second window and clearing it
-after the save fixed it, and direct access now returns 403 — which is exactly
-what the instructor will try.
+after the save fixed it, and direct access now bounces back to the start of the
+flow (it showed 403 until the browser walkthrough in week 4 made me re-read the
+figure) — which is exactly what the instructor will try.
 
 **Commits this week:** 11 — log-in step 1, the OTP step, forgot-password steps,
 change-password gate with password history, log-out, the booking form, the
@@ -183,14 +184,34 @@ field demanded Title Case word by word, so a real province — `Agusan del Norte
 was refused. The rule now lets `del`, `de`, `la` and `ng` stay small after the
 first word, in PHP and in `security.js` alike.
 
-**Commits this week:** 16 — the account page that decrypts the ID, the legacy
+Walking Figure 1 – the log-in and Forgot Password flows – in a real browser instead
+of only reading the code turned up three loose ends. Logging in as an admin
+dropped me on the public landing page, but the figure ends at the dashboard, so
+`auth/login.php` now sends an admin straight to `admin/dashboard.php` while a
+player still lands on the landing page. Opening `auth/change_password.php`
+without finishing the reset steps showed a 403 page; the figure says a later
+page's URL sends you back to the start, so it now flashes its message and
+redirects to `auth/forgot_password.php`, keeping the `RESET_REQUESTED` log line.
+And the meter's `password_strength()` was never called by the server – "Weak
+cannot be submitted" only held because the length rule happened to imply it – so
+`validate_password()` now asks the meter itself, which is the same rule the
+browser shows. The browser run confirmed the rest: the generic "Invalid username
+or password.", the tier-1 countdown at 19 seconds, a code going out through Gmail
+SMTP (the first lapsed past its four minutes, the second was accepted), the
+redirect to the security dashboard with all seven tiles, the activity log filling
+with `OTP_SENT` and `LOGIN_SUCCESS`, and log-out clearing the session. The demo
+accounts' inbox moved to `eunice.lorenzo@csucc.edu.ph`, the mailbox we will keep
+open on demo day.
+
+**Commits this week:** 17 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
 helper endpoints into the pages they serve and deleted what nothing used,
 the folder tidy that moved log-out, the CAPTCHA and the account page into
 `auth/` and `user/`, the audit that restored the missing fourth system
-field, and the end-to-end registration test that relaxed the Title Case rule
-for place-name connectors.
+field, the end-to-end registration test that relaxed the Title Case rule
+for place-name connectors, and the three Figure 1 fixes the browser walkthrough
+found, together with the re-dump that carries the new demo inbox.
 
 **Next:** the live demo.

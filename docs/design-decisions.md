@@ -33,8 +33,9 @@ Length dominates because every extra character multiplies the search space, whil
 a symbol only multiplies it by the size of the symbol set; that is why the top
 tier asks for four more characters instead of every class. Two classes are the
 floor because the handout requires letters and digits. The meter is display
-only — `includes/validation.php` applies the same numbers on the server, so
-editing the JavaScript cannot submit a weak password.
+only — `includes/validation.php` asks `password_strength()` itself and refuses
+whatever it calls Weak, so editing the JavaScript cannot submit a weak password
+and the server cannot disagree with the label the browser showed.
 
 ## 3. Why hash an answer (section 05)
 
@@ -82,9 +83,12 @@ because a button was disabled.
 `forgot_password.php` only sets `$_SESSION['reset_verified']` (with
 `reset_verified_at`) after the username+CAPTCHA step, a correct security answer,
 and a correct OTP have all passed for a specific `registration_id`. Opening
-`change_password.php` without that flag returns HTTP 403 and an "Access denied"
-page, which is what the instructor will see if they type the URL directly. The
-flag is one-use and time-limited: it is cleared the moment the password is saved,
+`change_password.php` without that flag flashes "Please complete Forgot Password
+before changing your password.", logs a `RESET_REQUESTED` event and redirects to
+`forgot_password.php`, so typing the URL directly sends the visitor back to the
+start of the flow instead of showing a dead page, which is what the figure asks
+for. The flag
+is one-use and time-limited: it is cleared the moment the password is saved,
 and anything older than 600 seconds forces the user to start again. Because it
 lives in the session, it cannot be forged by editing a form field or a query
 string, and because it is tied to the account id the server verified, one user's

@@ -2,15 +2,15 @@
 
 Three accounts are seeded in `database/court_reservation_db.sql`. All three are
 already **email-verified**, so the demo can go straight to log-in (the log-in OTP
-still arrives, because that is a separate code). The inboxes are Gmail aliases of
-one mailbox — `+admin`, `+player1`, `+player2` all deliver to
-`khen.lumindas@csucc.edu.ph`, which is the mailbox to keep open on demo day.
+still arrives, because that is a separate code). All three point at one mailbox —
+`eunice.lorenzo@csucc.edu.ph` — which is the mailbox to keep open on demo day,
+because every code for every demo account lands there.
 
 | Role | ID Number | Username | Password | Inbox |
 |---|---|---|---|---|
-| Admin | `2026-9001` | `admindemo` | `BkbAdmin2026!` | `khen.lumindas+admin@csucc.edu.ph` |
-| User | `2026-9002` | `playerdemo1` | `BkbPlayer2026!` | `khen.lumindas+player1@csucc.edu.ph` |
-| User | `2026-9003` | `playerdemo2` | `BkbPlayer2026!` | `khen.lumindas+player2@csucc.edu.ph` |
+| Admin | `2026-9001` | `admindemo` | `BkbAdmin2026!` | `eunice.lorenzo@csucc.edu.ph` |
+| User | `2026-9002` | `playerdemo1` | `BkbPlayer2026!` | `eunice.lorenzo@csucc.edu.ph` |
+| User | `2026-9003` | `playerdemo2` | `BkbPlayer2026!` | `eunice.lorenzo@csucc.edu.ph` |
 
 Security questions (the three the seed gives: Q8, Q3, Q5) and the answers for
 all three accounts:

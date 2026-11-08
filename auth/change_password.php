@@ -16,20 +16,9 @@ $user_id = $reset_user;
 
 if (!$user_id) {
     log_event($pdo, 'RESET_REQUESTED', '', null, 'change-password opened without verification');
-    http_response_code(403);
-    $page_css = '';
-    $page_title = 'Access denied - ' . APP_NAME;
-    include __DIR__ . '/../includes/header.php';
-    ?>
-    <main class="auth-shell">
-        <div class="auth-main">
-            <h1 class="auth-heading">Access denied</h1>
-            <p class="form-subtitle">You must complete Forgot Password before you can change your password.</p>
-            <a class="btn" href="forgot_password.php">Start Forgot Password</a>
-        </div>
-    </main>
-    <?php
-    include __DIR__ . '/../includes/footer.php';
+    // Figure 1: typing a later page's URL sends you back to the start.
+    set_flash('info', 'Please complete Forgot Password before changing your password.');
+    header('Location: forgot_password.php');
     exit;
 }
 
