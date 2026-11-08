@@ -143,7 +143,7 @@ update, reservation delete, and the monitoring script.
 
 ---
 
-## Week 4 — 2 to 7 November 2026 · Checkpoint 4
+## Week 4 — 2 to 9 November 2026 · Checkpoint 4
 
 **Focus:** the last protections, the account page, documentation, submission.
 
@@ -204,6 +204,16 @@ and `app_config.php` reads its last two digits, so the example cannot be typed b
 in; the registration form also tells the visitor to use their student number for
 the ID Number field, which is where the number appears in the running system.
 
+Before the final run I cleared the database. The six rows in `users` were records
+made while building the project, and the question kept coming back whether those
+rows were what gave D1 and D2 their values — so every table was truncated and the
+empty database was measured: `users` at zero rows still prints D1 = 5, D2 = 5 and
+the ten derived limits, because the digits are computed from the student number
+in the config and never read from a saved record. Clearing it also means the first
+ID Number typed on demo day is a genuine student number. The dump keeps the old
+rows, so the handout's "at least 5 test records per table" is still met by the
+deliverable, and `docs/test-accounts.md` now says which side each account lives on.
+
 **Where I got stuck, and how I solved it.** The layout has to fit 1280×720 and 1920×916
 without a scrollbar, and measuring that headlessly was awkward: Chrome's
 `--window-size` includes 152 px of window chrome, so my first screenshots were
@@ -255,7 +265,7 @@ printed in the repository — the feature worked while protecting nothing. That 
 why `app_config.php` now writes a warning for as long as the placeholder is the
 key, and why I re-encrypted the rows instead of leaving them.
 
-**Commits this week:** 23 — the account page that decrypts the ID, the legacy
+**Commits this week:** 24 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -271,6 +281,8 @@ the section 16.2 package and nothing else, and the seed correction that replaced
 the handout's example digits with my own and re-seeded the demo questions,
 the change that keeps the student number in the config and reads D1 and D2
 from it, and the label that points the ID Number field at the student number
-with a blue asterisk and an italic note instead of a hint line under the box.
+with a blue asterisk and an italic note instead of a hint line under the box,
+the removal of the encryption note under the Government ID field, and the reset
+that emptied every table so the final run starts with a real student number.
 
 **Next:** the live demo.

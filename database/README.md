@@ -5,6 +5,11 @@ dumped from the live database after the last code change, so the schema it
 creates is exactly the schema the application runs against — there is no
 hand-written SQL that can drift from the code.
 
+The live database was cleared on 9 November 2026, so MySQL currently holds the
+eight tables and no rows: the first account registered on demo day carries a real
+student number. This file still carries the records the handout asks for, and
+importing it restores them.
+
 ## How it was produced
 
 ```

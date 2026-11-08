@@ -14,7 +14,11 @@ Student number ends in **55**, so **D1 = 5** (second-to-last digit) and **D2 = 5
 Every value below is produced by the formulas at runtime in
 `includes/app_config.php`, so the code and this table can never drift apart.
 The config records the number itself (`'student_number' => '2025-0055'`) and the
-two digits are read from it, so there is no separate D1 or D2 to mistype.
+two digits are read from it when the page is built, so there is no separate D1
+or D2 to mistype. Nothing in the database stores them: with every table emptied
+the same numbers still come out, because they are computed from the number
+rather than looked up from a record. A visitor's own ID Number is an account key
+and never changes these values.
 
 | Parameter | Formula | Example (D1=4, D2=7) | Mine |
 |---|---|---|---|
@@ -51,7 +55,7 @@ Failures 1–3 use tier 1 (20 s), 4–6 use tier 2 (40 s), 7 and above use tier 
 | Development Journal (Appendix C) | [development-journal.md](development-journal.md) — six template rows per week |
 | Test accounts | [test-accounts.md](test-accounts.md) |
 | SQL dump | [../database/court_reservation_db.sql](../database/court_reservation_db.sql) — described in [../database/README.md](../database/README.md) |
-| Git repository | This folder; 50 commits across four weeks (12 October to 8 November 2026), tags `checkpoint-1` … `checkpoint-4` |
+| Git repository | This folder; 51 commits across four weeks (12 October to 9 November 2026), tags `checkpoint-1` … `checkpoint-4` |
 
 ---
 
@@ -64,7 +68,11 @@ Failures 1–3 use tier 1 (20 s), 4–6 use tier 2 (40 s), 7 and above use tier 
 3. Import the dump (PowerShell has no `<`, so pipe it):
    `Get-Content -Raw database/court_reservation_db.sql | C:\xampp\mysql\bin\mysql.exe -u root`.
 4. Open <http://localhost/bkb_reservation/>.
-5. Log in with a demo account from [test-accounts.md](test-accounts.md).
+5. Either log in with a demo account from [test-accounts.md](test-accounts.md)
+   (those accounts come back with that import), or start from nothing: every
+   table was cleared on 9 November 2026, so `auth/register.php` is ready for a
+   real student number, and the first account can be given the dashboard with
+   `UPDATE users SET role = 'admin' WHERE username = '...'`.
 6. Run the monitoring script from a terminal:
    `C:\xampp\php\php.exe scripts\monitor.php`.
 

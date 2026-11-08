@@ -485,7 +485,6 @@ include __DIR__ . '/../includes/header.php';
                     <div class="form-group">
                         <label>Government ID <span class="required-star">*</span></label>
                         <input type="text" name="gov_id" placeholder="xxxx-xxxx-xxxx" maxlength="14" value="<?php echo esc($values['gov_id'] ?? ''); ?>" required>
-                        <div class="field-hint">Encrypted in the database. Shown only to you.</div>
                         <?php if (!empty($errors['gov_id'])): ?><div class="field-error"><?php echo esc($errors['gov_id']); ?></div><?php endif; ?>
                     </div>
                 </div>

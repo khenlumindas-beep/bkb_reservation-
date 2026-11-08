@@ -1,8 +1,15 @@
 # Test Accounts
 
-Three accounts are seeded in `database/court_reservation_db.sql`. All three are
-already **email-verified**, so the demo can go straight to log-in (the log-in OTP
-still arrives, because that is a separate code). All three point at one mailbox —
+> **The live database is empty on purpose.** Every table was cleared on
+> 9 November 2026 so the final run starts from nothing and the first ID Number
+> typed is a real student number. The accounts below are therefore not in MySQL
+> right now — they live inside `database/court_reservation_db.sql`, and importing
+> that file puts them back exactly as described here.
+
+Three demo accounts are kept in `database/court_reservation_db.sql`. After that
+dump is imported all three are present and already **email-verified**, so the
+demo can go straight to log-in (the log-in OTP still arrives, because that is a
+separate code). All three point at one mailbox —
 `eunice.lorenzo@csucc.edu.ph` — which is the mailbox to keep open on demo day,
 because every code for every demo account lands there.
 
@@ -23,6 +30,29 @@ all three accounts:
 
 Answers are stored as bcrypt hashes of the lowercased text, so `Bahay Kubo` or
 `BAHAY KUBO` also works on the Forgot Password page.
+
+## Starting from the empty database (the real run)
+
+With the tables cleared, the first thing to do is register with a genuine
+student number:
+
+1. Open `auth/register.php` and type your own ID Number, for example
+   `2025-0055`. The three questions are the seed's Q6, Q1 and Q3, and the
+   password must be at least 9 characters.
+2. Confirm the code that arrives by email.
+3. That account is an ordinary user. To give it the dashboard as well, promote
+   it once:
+
+   ```sql
+   UPDATE users SET role = 'admin' WHERE username = 'your-username';
+   ```
+
+   Registration always writes `user`; the column accepts `user` or `admin`.
+
+Nothing about the seed has to be entered by hand, and no row has to exist first:
+the limits 9 / 8–16 / 25 / 20-40-80 / 5 / 5 / 13 and the questions Q6, Q1, Q3 are
+already in force on the empty database, because they are computed from the
+student number in the configuration.
 
 ## What each account is for
 
