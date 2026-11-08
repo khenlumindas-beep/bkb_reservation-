@@ -255,7 +255,7 @@ printed in the repository — the feature worked while protecting nothing. That 
 why `app_config.php` now writes a warning for as long as the placeholder is the
 key, and why I re-encrypted the rows instead of leaving them.
 
-**Commits this week:** 22 — the account page that decrypts the ID, the legacy
+**Commits this week:** 23 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -269,7 +269,8 @@ rewritten to the six fields of the Appendix C template, and the tidy that
 deleted a rehearsal sheet no deliverable asked for, so `docs/` now holds exactly
 the section 16.2 package and nothing else, and the seed correction that replaced
 the handout's example digits with my own and re-seeded the demo questions,
-and the change that keeps the student number in the config and reads D1 and D2
-from it.
+the change that keeps the student number in the config and reads D1 and D2
+from it, and the label that points the ID Number field at the student number
+with a blue asterisk and an italic note instead of a hint line under the box.
 
 **Next:** the live demo.

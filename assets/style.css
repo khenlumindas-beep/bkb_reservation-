@@ -930,6 +930,16 @@ select.form-control option {
     font-weight: 700;
 }
 
+/* The ID Number field carries the student number, so its asterisk is blue */
+.required-star.required-star-blue {
+    color: #4f8ef7;
+}
+
+.label-note {
+    font-style: italic;
+    font-weight: 400;
+}
+
 .optional-tag {
     font-size: 0.72rem;
     font-weight: 600;

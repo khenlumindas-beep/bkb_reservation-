@@ -391,9 +391,8 @@ include __DIR__ . '/../includes/header.php';
             <section class="tab-panel" id="tab-details" role="tabpanel" aria-labelledby="tabbtn-details" data-panel="details">
                 <div class="form-grid form-grid-details">
                     <div class="form-group">
-                        <label>ID Number <span class="required-star">*</span></label>
+                        <label>ID Number <span class="required-star required-star-blue">*</span> <em class="label-note">(Use your student ID number)</em></label>
                         <input type="text" name="registration_id" placeholder="xxxx-xxxx" maxlength="9" value="<?php echo esc($values['registration_id'] ?? ''); ?>" required>
-                        <div class="field-hint">Use your student number, for example 2025-0055.</div>
                         <?php if (!empty($errors['registration_id'])): ?><div class="field-error"><?php echo esc($errors['registration_id']); ?></div><?php endif; ?>
                     </div>
                     <div class="form-group">
