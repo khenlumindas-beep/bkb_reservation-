@@ -203,7 +203,7 @@ with `OTP_SENT` and `LOGIN_SUCCESS`, and log-out clearing the session. The demo
 accounts' inbox moved to `eunice.lorenzo@csucc.edu.ph`, the mailbox we will keep
 open on demo day.
 
-**Commits this week:** 17 — the account page that decrypts the ID, the legacy
+**Commits this week:** 18 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -211,7 +211,8 @@ helper endpoints into the pages they serve and deleted what nothing used,
 the folder tidy that moved log-out, the CAPTCHA and the account page into
 `auth/` and `user/`, the audit that restored the missing fourth system
 field, the end-to-end registration test that relaxed the Title Case rule
-for place-name connectors, and the three Figure 1 fixes the browser walkthrough
-found, together with the re-dump that carries the new demo inbox.
+for place-name connectors, the three Figure 1 fixes the browser walkthrough
+found together with the re-dump that carries the new demo inbox, and the
+one-page run sheet for the rehearsal.
 
 **Next:** the live demo.
