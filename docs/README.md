@@ -48,9 +48,8 @@ Failures 1–3 use tier 1 (19 s), 4–6 use tier 2 (38 s), 7 and above use tier 
 | Error Message Mapping | [error-message-mapping.md](error-message-mapping.md) |
 | Development Journal (Appendix C) | [development-journal.md](development-journal.md) — six template rows per week |
 | Test accounts | [test-accounts.md](test-accounts.md) |
-| Demo run sheet (twelve minutes, with fallbacks) | [demo-run-sheet.md](demo-run-sheet.md) |
 | SQL dump | [../database/court_reservation_db.sql](../database/court_reservation_db.sql) — described in [../database/README.md](../database/README.md) |
-| Git repository | This folder; 46 commits across four weeks (12 October to 8 November 2026), tags `checkpoint-1` … `checkpoint-4` |
+| Git repository | This folder; 47 commits across four weeks (12 October to 8 November 2026), tags `checkpoint-1` … `checkpoint-4` |
 
 ---
 

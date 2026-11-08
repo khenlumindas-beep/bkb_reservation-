@@ -241,7 +241,7 @@ printed in the repository — the feature worked while protecting nothing. That 
 why `app_config.php` now writes a warning for as long as the placeholder is the
 key, and why I re-encrypted the rows instead of leaving them.
 
-**Commits this week:** 19 — the account page that decrypts the ID, the legacy
+**Commits this week:** 20 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -250,8 +250,9 @@ the folder tidy that moved log-out, the CAPTCHA and the account page into
 `auth/` and `user/`, the audit that restored the missing fourth system
 field, the end-to-end registration test that relaxed the Title Case rule
 for place-name connectors, the three Figure 1 fixes the browser walkthrough
-found together with the re-dump that carries the new demo inbox, the one-page
-run sheet for the rehearsal, and this journal rewritten to the six fields of the
-Appendix C template.
+found together with the re-dump that carries the new demo inbox, the journal
+rewritten to the six fields of the Appendix C template, and the tidy that
+deleted a rehearsal sheet no deliverable asked for, so `docs/` now holds exactly
+the section 16.2 package and nothing else.
 
 **Next:** the live demo.
