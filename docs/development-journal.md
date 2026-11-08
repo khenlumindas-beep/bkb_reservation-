@@ -1,7 +1,9 @@
 # Development Journal (Appendix C)
 
 One entry per week. Dates match the commit history in this repository and the
-four checkpoints in section 16.1.
+four checkpoints in section 16.1. Each entry answers the six rows of the
+Appendix C template in order: the week and its dates, what I built, where I got
+stuck, how I solved it, what I learned about security, and the commit count.
 
 ---
 
@@ -9,7 +11,7 @@ four checkpoints in section 16.1.
 
 **Focus:** proposal, seed, project skeleton, first email.
 
-**What I did.** I settled the system name — *Basketball Court Reservation* — and
+**What I built this week.** I settled the system name — *Basketball Court Reservation* — and
 the story behind it: residents register once, verify their email, and then book
 a full or half court without two teams landing on the same floor. The last two
 digits of my student number give **D1 = 4, D2 = 7**, so I wrote the seed table
@@ -21,7 +23,7 @@ number. I created the folder split I would keep for the rest of the project —
 `docs/` — and put the three questions from the seed (Q8, Q3, Q5) into the
 `SEED_QUESTIONS` list in `includes/app_config.php`.
 
-**Problems and how I solved them.** Two things cost most of the week. First,
+**Where I got stuck, and how I solved it.** Two things cost most of the week. First,
 secrets: my first draft had the SMTP details inside `includes/database.php`,
 which lives under `htdocs` and would have entered Git. I moved the real values to
 `C:/xampp/bkb_config/config.php`, outside the web root, wrote
@@ -31,6 +33,13 @@ history. Second, mail: csucc.edu.ph runs on Google Workspace, so the mailbox
 needed 2-Step Verification and a 16-character app password before PHPMailer
 would authenticate on port 587. I vendored PHPMailer 6.12 into `vendor/` so the
 marker does not need Composer, and sent a test message that arrived at my inbox.
+
+**What I learned about security.** A secret that enters a commit never really
+leaves: `.gitignore` has to exist before the first commit, because deleting the
+file afterwards only hides it from the working tree while the history keeps it.
+The other lesson was about identity: an app password is not the mailbox password,
+and Google accepts only the 16-character one once 2-Step Verification is on — the
+account's own password is never sent by the program at all.
 
 **Commits this week:** 8 — skeleton, config, `.gitignore`, stylesheet tokens,
 header/footer with the system-name strip and the copyright line, PHPMailer,
@@ -44,7 +53,7 @@ first test email, seed constants.
 
 **Focus:** registration, validation, consent, CAPTCHA, registration OTP.
 
-**What I did.** Built the three-tab registration form (Personal Details,
+**What I built this week.** Built the three-tab registration form (Personal Details,
 Address & Contact, Account) so the seeded limits of 27 characters per name field
 and 7–18 for the username stay readable. Every rule from sections 04 and 05 went
 into `includes/validation.php` as a function that returns the message or `null`,
@@ -56,7 +65,7 @@ CAPTCHA drawn by `auth/captcha_image.php` and verified on the server, and the 6-
 registration OTP with a 4-minute expiry, a resend cooldown and an attempt limit.
 Answers are hashed after lowercasing.
 
-**Problems and how I solved them.** The name rule was the difficult one: "First
+**Where I got stuck, and how I solved it.** The name rule was the difficult one: "First
 letter of your name must be capital" is not the same as "Title Case", and my
 first regex accepted `Dela Cruz` but also accepted `DELA CRUZ`. I ended up with
 explicit checks in a fixed order — digits, special characters, double space, all
@@ -66,6 +75,15 @@ had to allow a blank Middle Name while still applying every rule when it is
 filled, which is why `validate_name()` takes a `$required` flag. The honeypot
 needed a decision: showing an error would teach a bot which field to leave alone,
 so a filled honeypot now shows the ordinary success page and saves nothing.
+
+**What I learned about security.** The order of the checks is itself a security
+decision. One regex cannot tell a digit from a capital letter, so the message
+that names the actual mistake only appears if the tests run in a fixed order —
+and the order also decides that `JUAN` is told to stop shouting before it is told
+anything else. I also learned why a honeypot has to fail silently: an error
+message would teach the bot which field to leave empty next time. And the
+browser copy of the rules is a convenience, not a defence — with JavaScript off
+the same bad input still has to be refused by the server.
 
 **Commits this week:** 8 — session and CSRF helpers, validation library, form
 layout and tabs, browser mirror, consent + privacy page, CAPTCHA endpoint,
@@ -81,7 +99,7 @@ requests for the config and SQL files.
 **Focus:** log-in with OTP, seeded lockout, alert emails, Forgot/Change Password,
 activity log.
 
-**What I did.** Log-in now takes username, password and CAPTCHA, then sends a
+**What I built this week.** Log-in now takes username, password and CAPTCHA, then sends a
 4-minute OTP to the account's email and only then creates the session — with
 `session_regenerate_id(true)` so a fixated ID is useless. `apply_lockout()` freezes
 the account on the 3rd, 6th and 9th failure for 19, 38 and 76 seconds, and
@@ -92,7 +110,7 @@ questions → OTP and only then sets the `reset_verified` session flag that
 `change_password.php` demands; without it the page is not reachable at all.
 Every event in section 13.4 goes through `log_event()` with time, IP and browser.
 
-**Problems and how I solved them.** Testing lockouts by hand is slow, so I wrote
+**Where I got stuck, and how I solved it.** Testing lockouts by hand is slow, so I wrote
 a small harness that posts 16 wrong passwords from one address and printed the
 messages: attempts 14 and 15 still said *"Invalid username or password."* and
 attempt 16 said *"Too many failed attempts from your network…"*, with an
@@ -105,6 +123,16 @@ the flag to the end of the OTP step, adding a 600-second window and clearing it
 after the save fixed it, and direct access now bounces back to the start of the
 flow (it showed 403 until the browser walkthrough in week 4 made me re-read the
 figure) — which is exactly what the instructor will try.
+
+**What I learned about security.** A lockout can become the attack. Counting the
+CAPTCHA as a failed guess let anyone freeze an account they could not log into,
+which is a denial of service aimed at the real owner; only a wrong password
+belongs in that counter. The second lesson: a "verified" flag is worth nothing
+where it is set, only where it is checked — putting `reset_verified` at the start
+of the flow opened Change Password to anyone who typed a username, so it now
+lives at the end and is cleared after use. And a generic error can be deliberate:
+the same sentence for a wrong username and a wrong password is what keeps the
+page from telling an attacker which half they guessed right.
 
 **Commits this week:** 11 — log-in step 1, the OTP step, forgot-password steps,
 change-password gate with password history, log-out, the booking form, the
@@ -119,7 +147,7 @@ update, reservation delete, and the monitoring script.
 
 **Focus:** the last protections, the account page, documentation, submission.
 
-**What I did.** Closed the last gaps: security headers on every response,
+**What I built this week.** Closed the last gaps: security headers on every response,
 `Cache-Control: no-store` for signed-in pages, direct-access rules in
 `.htaccess`, `display_errors` off with PHP writing to a log outside `htdocs`,
 AES-256-CBC for the Government ID, and a new owner-only `user/account.php` that
@@ -162,7 +190,7 @@ can be faked with the browser tools, so the list cannot live only in HTML),
 mirrored the rule in `security.js`, added both messages to the mapping and
 justified the field in the Privacy note. Four fields, three kinds.
 
-**Problems and how I solved them.** The layout has to fit 1280×720 and 1920×916
+**Where I got stuck, and how I solved it.** The layout has to fit 1280×720 and 1920×916
 without a scrollbar, and measuring that headlessly was awkward: Chrome's
 `--window-size` includes 152 px of window chrome, so my first screenshots were
 testing a viewport I did not intend. I measured `innerHeight` against
@@ -203,7 +231,17 @@ with `OTP_SENT` and `LOGIN_SUCCESS`, and log-out clearing the session. The demo
 accounts' inbox moved to `eunice.lorenzo@csucc.edu.ph`, the mailbox we will keep
 open on demo day.
 
-**Commits this week:** 18 — the account page that decrypts the ID, the legacy
+**What I learned about security.** Hashing and encryption answer different
+questions. A hash is compared and never shown, which is right for passwords,
+answers and OTPs; encryption is reversed, but only for the owner, which is right
+for the Government ID. Above all I learned that a fallback can quietly undo a
+protection: because the loader merges `config.sample.php` with the real file, a
+missing `encryption_key` meant every ID had been encrypted with a placeholder
+printed in the repository — the feature worked while protecting nothing. That is
+why `app_config.php` now writes a warning for as long as the placeholder is the
+key, and why I re-encrypted the rows instead of leaving them.
+
+**Commits this week:** 19 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -212,7 +250,8 @@ the folder tidy that moved log-out, the CAPTCHA and the account page into
 `auth/` and `user/`, the audit that restored the missing fourth system
 field, the end-to-end registration test that relaxed the Title Case rule
 for place-name connectors, the three Figure 1 fixes the browser walkthrough
-found together with the re-dump that carries the new demo inbox, and the
-one-page run sheet for the rehearsal.
+found together with the re-dump that carries the new demo inbox, the one-page
+run sheet for the rehearsal, and this journal rewritten to the six fields of the
+Appendix C template.
 
 **Next:** the live demo.
