@@ -268,7 +268,7 @@ printed in the repository — the feature worked while protecting nothing. That 
 why `app_config.php` now writes a warning for as long as the placeholder is the
 key, and why I re-encrypted the rows instead of leaving them.
 
-**Commits this week:** 26 — the account page that decrypts the ID, the legacy
+**Commits this week:** 27 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -287,7 +287,10 @@ from it, and the label that points the ID Number field at the student number
 with a blue asterisk and an italic note instead of a hint line under the box,
 the removal of the encryption note under the Government ID field, and the reset
 that emptied every table so the final run starts with a real student number, and
-the admin account created afterwards, and the popup that tells the visitor to
-finish the form when Register is pressed early.
+the admin account created afterwards, the popup that tells the visitor to
+finish the form when Register is pressed early, and the measured layout change
+that centres that popup over a dimmed page and keeps the register card one
+height whether the fields are clean or full of errors, so pressing Register or
+switching tabs no longer makes a scrollbar appear or the page jump.
 
 **Next:** the live demo.

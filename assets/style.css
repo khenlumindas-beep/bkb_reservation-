@@ -1291,30 +1291,35 @@ select.has-error,
    with an unfinished tab. Fixed, so it never moves the page. */
 .form-popup {
     position: fixed;
-    left: 50%;
-    bottom: 28px;
-    transform: translateX(-50%);
+    inset: 0;
     z-index: 95;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    max-width: min(90vw, 460px);
-    padding: 14px 18px;
-    font-size: 0.9rem;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--danger);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(6, 9, 13, 0.55);
 }
 
 .form-popup[hidden] {
     display: none;
 }
 
-.form-popup .btn {
-    padding: 7px 14px;
+.form-popup-box {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: min(92vw, 460px);
+    padding: 18px 22px;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--danger);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.form-popup-box .btn {
+    padding: 8px 16px;
     font-size: 0.82rem;
 }
 
@@ -1681,6 +1686,21 @@ body.page-fit .register-card .form-note {
 body.page-fit .tab-panels {
     flex: 1;
     padding: 20px 36px 22px;
+    /* Both tabs are stacked in one grid cell, so the card is always as tall
+       as the taller tab and switching never moves the page. */
+    display: grid;
+    align-content: start;
+}
+
+body.page-fit .tab-panel {
+    grid-area: 1 / 1;
+}
+
+body.page-fit .tab-panel[hidden] {
+    display: flex;
+    flex-direction: column;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 body.page-fit .tab-panel:not([hidden]) {
@@ -1884,6 +1904,61 @@ body.page-fit .register-card .alert-card {
 
     body.page-fit .site-footer {
         margin-top: 28px;
+    }
+}
+
+/* ------------------------------------------------------------
+   Steady height (body.page-fit, register page)
+   An error message must not add a single pixel: it lives in the row
+   gap between two fields, and both tabs share one grid cell, so
+   neither an error nor a tab switch ever moves the page.
+   ------------------------------------------------------------ */
+@media (min-width: 641px) {
+    body.page-fit .tab-panel .form-grid {
+        row-gap: 16px;
+    }
+
+    body.page-fit .register-form .form-group {
+        position: relative;
+    }
+
+    body.page-fit .register-form .field-error {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        margin-top: 2px;
+        font-size: 0.7rem;
+        line-height: 1.15;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    /* Room under the answers so their message never touches the hint below */
+    body.page-fit .tab-panel .security-questions {
+        margin-bottom: 16px;
+    }
+
+    /* What the messages need comes back out of the empty space */
+    body.page-fit .tab-panels {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    body.page-fit .tab-link {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    body.page-fit .tab-nav {
+        padding-top: 8px;
+    }
+
+    body.page-fit .register-card .register-head {
+        padding-top: 6px;
+    }
+
+    body.page-fit .register-card .form-note {
+        margin-top: 4px;
     }
 }
 

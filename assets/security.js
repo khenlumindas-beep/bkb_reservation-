@@ -338,8 +338,9 @@ document.addEventListener('DOMContentLoaded', () => {
         unfinishedPopup.className = 'form-popup';
         unfinishedPopup.setAttribute('role', 'alert');
         unfinishedPopup.hidden = true;
-        unfinishedPopup.innerHTML = '<span>Please complete your registration before we proceed.</span>'
-            + '<button type="button" class="btn" data-popup-ok>OK</button>';
+        unfinishedPopup.innerHTML = '<div class="form-popup-box">'
+            + '<span>Please complete your registration before we proceed.</span>'
+            + '<button type="button" class="btn" data-popup-ok>OK</button></div>';
         document.body.appendChild(unfinishedPopup);
 
         let unfinishedTimer = null;
@@ -353,6 +354,13 @@ document.addEventListener('DOMContentLoaded', () => {
             unfinishedTimer = setTimeout(hideUnfinished, 6000);
         };
         unfinishedPopup.querySelector('[data-popup-ok]').addEventListener('click', hideUnfinished);
+        // A click on the dimmed page behind the card, or Escape, closes it too
+        unfinishedPopup.addEventListener('click', (event) => {
+            if (event.target === unfinishedPopup) hideUnfinished();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !unfinishedPopup.hidden) hideUnfinished();
+        });
 
         // Nothing is sent to the server until every tab passes
         tabForm.addEventListener('submit', (event) => {

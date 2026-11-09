@@ -82,7 +82,19 @@ Browser-only helpers (they never replace the server rule):
 - `This field is required.` — fallback for any `required` field with no rule of its own.
 - `Please complete your registration before we proceed.` — the Register button was
   pressed while a tab still had an empty or invalid field. The page opens that tab,
-  focuses the first field that failed, and pops the message; nothing is sent.
+  focuses the first field that failed, and shows the message in a card in the middle
+  of the screen over a dimmed page (OK, a click on the dimmed part, or Escape closes
+  it) so the card behind it never moves; nothing is sent.
+
+## Where a message appears without moving the page
+
+On a screen tall enough for the whole register card, the red line under a field sits
+in the empty space above the next field instead of pushing the form down, and both
+tabs share one height. Opening a tab, pressing Continue or Back, and making errors
+appear therefore never changes the page height, so no scrollbar appears and the page
+never jumps. The same is true of the popup above, which is drawn over the page rather
+than inside it. The rule lives in `@media (min-width: 641px)` in `assets/style.css`;
+below 640px wide the messages take their normal place under the field.
 
 ## System and flow messages
 
