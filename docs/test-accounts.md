@@ -81,11 +81,11 @@ student number in the configuration.
 
 All three have two entries in `password_history`
 (`OldDemoPass1!`, `OldDemoPass2!`), which is what makes "You cannot reuse a
-recent password." demonstrable on the Change Password page.
+recent password." demonstrable in the Change Password step of Forgot Password.
 
 ## If a password is changed during rehearsal
 
-The seeded passwords only work until someone uses Change Password. To get back
+The seeded passwords only work until someone completes a password reset. To get back
 in, use **Forgot Password** with the account's username and the answers above, or
 re-import the dump:
 

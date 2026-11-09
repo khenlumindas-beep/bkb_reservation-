@@ -135,10 +135,10 @@ equal to the viewport, on both tabs and with twenty-one field errors showing.
 | Forgot Password: wrong answers exhausted | `Too many failed attempts. Please wait N seconds.` | `forgot_password.php` |
 | Forgot Password: reset must restart | `Please start the reset again.` | `forgot_password.php` |
 | Reset OTP accepted | `A 6-digit reset code was sent to your email.` | `forgot_password.php` |
-| Change Password opened directly | HTTP 302 to Forgot Password, notice `Please complete Forgot Password before changing your password.` | `change_password.php` |
-| Change Password: boxes differ | `Mismatch Password.` | `change_password.php` |
-| Change Password: matches the current or a recent password | `You cannot reuse a recent password.` | `change_password.php` |
-| Change Password saved | `Successfully Change Password. You can log in now.` | `change_password.php` → log-in page |
+| Change Password step opened without the reset | Step one of Forgot Password is shown instead; a POST that skips ahead says `Please start the password reset again.` | `forgot_password.php` |
+| Change Password: boxes differ | `Mismatch Password.` | `forgot_password.php` |
+| Change Password: matches the current or a recent password | `You cannot reuse a recent password.` | `forgot_password.php` |
+| Change Password saved | `Successfully Change Password. You can log in now.` | `forgot_password.php` → log-in page |
 | Idle too long | `You were logged out because you were inactive.` | log-in page after the session is wiped |
 | Account verified | `Your account is verified. You can log in now.` | log-in page |
 | Booking: a field is empty | `Please fill in all fields.` | `booking/book.php` |

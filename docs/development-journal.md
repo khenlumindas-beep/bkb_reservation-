@@ -107,7 +107,7 @@ the account on the 3rd, 6th and 9th failure for 20, 40 and 80 seconds, and
 any account. `send_alert_email()` warns the owner about failed log-ins and about
 password changes. The Forgot Password flow walks username → one of the stored
 questions → OTP and only then sets the `reset_verified` session flag that
-`change_password.php` demands; without it the page is not reachable at all.
+the change-password step demands; without it that step is not reachable at all.
 Every event in section 13.4 goes through `log_event()` with time, IP and browser.
 
 **Where I got stuck, and how I solved it.** Testing lockouts by hand is slow, so I wrote
@@ -243,10 +243,12 @@ Walking Figure 1 – the log-in and Forgot Password flows – in a real browser 
 of only reading the code turned up three loose ends. Logging in as an admin
 dropped me on the public landing page, but the figure ends at the dashboard, so
 `auth/login.php` now sends an admin straight to `admin/dashboard.php` while a
-player still lands on the landing page. Opening `auth/change_password.php`
+player still lands on the landing page. Opening the change-password step
 without finishing the reset steps showed a 403 page; the figure says a later
 page's URL sends you back to the start, so it now flashes its message and
 redirects to `auth/forgot_password.php`, keeping the `RESET_REQUESTED` log line.
+(That step later moved inside `forgot_password.php` and logs a forged jump ahead
+as `RESET_REFUSED`, as the end of this entry records.)
 And the meter's `password_strength()` was never called by the server – "Weak
 cannot be submitted" only held because the length rule happened to imply it – so
 `validate_password()` now asks the meter itself, which is the same rule the
@@ -268,7 +270,7 @@ printed in the repository — the feature worked while protecting nothing. That 
 why `app_config.php` now writes a warning for as long as the placeholder is the
 key, and why I re-encrypted the rows instead of leaving them.
 
-**Commits this week:** 28 — the account page that decrypts the ID, the legacy
+**Commits this week:** 29 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -293,6 +295,10 @@ that centres that popup over a dimmed page and keeps the register card one
 height whether the fields are clean or full of errors, so pressing Register or
 switching tabs no longer makes a scrollbar appear or the page jump, and the
 short-screen tier that drops the system strip and the footer from the register
-page so the whole card fits a 1280x720 or 1366x768 window without scrolling.
+page so the whole card fits a 1280x720 or 1366x768 window without scrolling,
+and the consolidation that folded the change-password step into
+`auth/forgot_password.php` as its fourth stage, so the whole reset reads as one
+file and a forged jump ahead is logged as `RESET_REFUSED`, the verification of
+which re-ran the four outcomes the old page produced.
 
 **Next:** the live demo.

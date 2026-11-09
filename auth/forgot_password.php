@@ -1,4 +1,15 @@
 <?php
+/**
+ * Forgot Password - the whole reset flow in one file, one stage at a time:
+ *
+ *   identify   username + CAPTCHA (an unknown account is never revealed)
+ *   questions  one stored security question, with the usual lockout on failure
+ *   otp        the 6-digit code emailed to the account
+ *   change     the new password, checked against password history
+ *
+ * $stage lives in the session, so a later step cannot be reached by typing its
+ * URL; the last step also requires $_SESSION['reset_verified'].
+ */
 require_once __DIR__ . '/../includes/database.php';
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/validation.php';
@@ -10,6 +21,22 @@ $info = take_flash('info');
 $stage = $_SESSION['reset_stage'] ?? 'identify';
 $reset_id = $_SESSION['reset_id'] ?? null;
 $reset_questions = $_SESSION['reset_questions'] ?? QUESTION_BANK;
+
+// The last step needs proof that the emailed code was passed. The proof lives
+// in the session (never in a form field), is tied to the account id the server
+// verified, and expires after ten minutes.
+$reset_user = $_SESSION['reset_verified'] ?? null;
+if ($reset_user && (time() - (int) ($_SESSION['reset_verified_at'] ?? 0)) > 600) {
+    unset($_SESSION['reset_verified'], $_SESSION['reset_verified_at']);
+    $reset_user = null;
+}
+
+// Typing this page's URL only ever reaches step one: without the proof the
+// change-password form is not offered at all (handout section 10, Figure 1).
+if ($stage === 'change' && $reset_user === null) {
+    $stage = 'identify';
+    $_SESSION['reset_stage'] = 'identify';
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check()) {
@@ -146,24 +173,92 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['reset_verified'] = $reset_id;
                     $_SESSION['reset_verified_at'] = time();
                     otp_resend_clear();
-                    unset($_SESSION['reset_stage'], $_SESSION['reset_id'], $_SESSION['reset_questions']);
-                    header('Location: change_password.php');
+                    unset($_SESSION['reset_id'], $_SESSION['reset_questions']);
+                    // Step 4 is drawn by this same file, one stage later.
+                    $_SESSION['reset_stage'] = 'change';
+                    header('Location: forgot_password.php');
                     exit;
                 }
                 $error = $result['msg'];
                 $stage = 'otp';
+            }
+        } elseif ($action === 'change') {
+            // Step 4 runs only with the verified reset from step 3 behind it.
+            if ($stage !== 'change' || $reset_user === null) {
+                log_event($pdo, 'RESET_REFUSED', '', null, 'change password without a verified reset');
+                $stage = 'identify';
+                $_SESSION['reset_stage'] = 'identify';
+                $error = 'Please start the password reset again.';
+            } else {
+                $stmt = $pdo->prepare('SELECT * FROM users WHERE registration_id = ?');
+                $stmt->execute([$reset_user]);
+                $user = $stmt->fetch();
+
+                if (!$user) {
+                    unset($_SESSION['reset_verified'], $_SESSION['reset_verified_at'], $_SESSION['reset_stage']);
+                    header('Location: login.php');
+                    exit;
+                }
+
+                $new = $_POST['password'] ?? '';
+                $confirm = $_POST['password_confirm'] ?? '';
+
+                $error = validate_password($new);
+                if ($error === null && $new !== $confirm) {
+                    $error = 'Mismatch Password.';
+                }
+
+                if ($error === null) {
+                    $reused = password_verify($new, $user['password']);
+                    if (!$reused) {
+                        $stmt = $pdo->prepare('SELECT password_hash FROM password_history WHERE user_id = ? ORDER BY id DESC LIMIT 3');
+                        $stmt->execute([$reset_user]);
+                        foreach ($stmt->fetchAll() as $row) {
+                            if (password_verify($new, $row['password_hash'])) {
+                                $reused = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if ($reused) {
+                        $error = 'You cannot reuse a recent password.';
+                    } else {
+                        $hash = password_hash($new, PASSWORD_DEFAULT);
+                        $pdo->prepare('UPDATE users SET password = ? WHERE registration_id = ?')->execute([$hash, $reset_user]);
+                        $pdo->prepare('INSERT INTO password_history (user_id, password_hash) VALUES (?, ?)')->execute([$reset_user, $hash]);
+
+                        $stmt = $pdo->prepare('SELECT id FROM password_history WHERE user_id = ? ORDER BY id DESC');
+                        $stmt->execute([$reset_user]);
+                        $ids = array_column($stmt->fetchAll(), 'id');
+                        foreach (array_slice($ids, 3) as $old_id) {
+                            $pdo->prepare('DELETE FROM password_history WHERE id = ?')->execute([$old_id]);
+                        }
+
+                        send_alert_email($pdo, $user, 'Your password was changed', 0);
+                        log_event($pdo, 'PASSWORD_CHANGED', $user['username'], $reset_user);
+
+                        // One-use: the proof and the whole flow state go away.
+                        unset($_SESSION['reset_verified'], $_SESSION['reset_verified_at'], $_SESSION['reset_stage'],
+                            $_SESSION['reset_id'], $_SESSION['reset_questions']);
+
+                        set_flash('success', 'Successfully Change Password. You can log in now.');
+                        header('Location: login.php');
+                        exit;
+                    }
+                }
             }
         }
     }
 }
 
 $page_css = '';
-$page_title = 'Forgot Password - ' . APP_NAME;
+$page_title = ($stage === 'change' ? 'Change Password' : 'Forgot Password') . ' - ' . APP_NAME;
 include __DIR__ . '/../includes/header.php';
 ?>
 <main class="auth-shell">
     <div class="auth-main">
-    <h1 class="auth-heading">Forgot Password</h1>
+    <h1 class="auth-heading"><?php echo $stage === 'change' ? 'Change Password' : 'Forgot Password'; ?></h1>
 
     <?php if ($error !== ''): ?>
         <div class="card alert-card alert-card-error"><p><?php echo esc($error); ?></p></div>
@@ -228,7 +323,7 @@ include __DIR__ . '/../includes/header.php';
                 <button type="submit" class="btn">Verify answer</button>
             </form>
 
-        <?php else: ?>
+        <?php elseif ($stage === 'otp'): ?>
             <p class="form-subtitle">Enter the 6-digit code sent to your email. It expires in <?php echo OTP_EXPIRY_MINUTES; ?> minutes.</p>
             <form method="post" action="forgot_password.php">
                 <?php echo csrf_field(); ?>
@@ -248,15 +343,38 @@ include __DIR__ . '/../includes/header.php';
                         <?php echo $resend_gate['left'] <= 0 ? 'disabled' : ''; ?>>Resend code</button>
             </form>
             <p class="field-hint">The code expires in <?php echo OTP_EXPIRY_MINUTES; ?> minutes. One resend every minute, up to three per 15 minutes.</p>
+
+        <?php else: ?>
+            <p class="form-subtitle">Choose a new password. Weak passwords are not accepted.</p>
+            <form method="post" action="forgot_password.php" novalidate>
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="action" value="change">
+                <div class="form-group">
+                    <label>Enter Password <span class="required-star">*</span></label>
+                    <input type="password" id="password" name="password" data-min="<?php echo MIN_PASSWORD_LENGTH; ?>" required>
+                    <div class="strength-meter" id="strengthMeter"></div>
+                    <div class="field-hint"><?php echo MIN_PASSWORD_LENGTH; ?>&ndash;64 characters, with letters and numbers.</div>
+                </div>
+                <div class="form-group">
+                    <label>Re-enter Password <span class="required-star">*</span></label>
+                    <input type="password" name="password_confirm" required>
+                </div>
+                <button type="submit" class="btn">Change Password</button>
+            </form>
         <?php endif; ?>
 
-        <p class="form-note form-note-center"><a class="link-primary" href="login.php">Back to log-in</a></p>
+        <p class="form-note form-note-center"><a class="link-primary" href="login.php"><?php echo $stage === 'change' ? 'Cancel' : 'Back to log-in'; ?></a></p>
     </section>
     </div>
     <aside class="auth-aside" aria-hidden="true">
         <div class="auth-aside-text">
-            <strong>Get back on the court.</strong>
-            <span>Answer your security question and we will verify it is really you.</span>
+            <?php if ($stage === 'change'): ?>
+                <strong>Set a strong password.</strong>
+                <span>Pick something long and unique. Reusing a recent password is blocked.</span>
+            <?php else: ?>
+                <strong>Get back on the court.</strong>
+                <span>Answer your security question and we will verify it is really you.</span>
+            <?php endif; ?>
         </div>
     </aside>
 </main>

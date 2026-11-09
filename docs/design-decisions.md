@@ -79,15 +79,15 @@ because a button was disabled.
 
 ## 6. How does the verified user reach Change Password? (section 10)
 
-`change_password.php` and the reset flow share one server-side gate:
-`forgot_password.php` only sets `$_SESSION['reset_verified']` (with
-`reset_verified_at`) after the username+CAPTCHA step, a correct security answer,
-and a correct OTP have all passed for a specific `registration_id`. Opening
-`change_password.php` without that flag flashes "Please complete Forgot Password
-before changing your password.", logs a `RESET_REQUESTED` event and redirects to
-`forgot_password.php`, so typing the URL directly sends the visitor back to the
-start of the flow instead of showing a dead page, which is what the figure asks
-for. The flag
+The whole reset is one file, `forgot_password.php`, and `$stage` — held in the
+session, never in a form field or the query string — decides which of its four
+steps is drawn: `identify` (username + CAPTCHA), `questions` (one stored security
+question), `otp` (the emailed code) and `change` (the new password). The last step
+is drawn only when `$_SESSION['reset_verified']` exists, and nothing but a correct
+OTP for a specific `registration_id` sets it. Typing the URL therefore lands on
+step one, and a forged POST that tries to skip ahead logs `RESET_REFUSED` and
+shows "Please start the password reset again." — typing a later step's URL sends
+the visitor back to the start, which is what the figure asks for. The proof
 is one-use and time-limited: it is cleared the moment the password is saved,
 and anything older than 600 seconds forces the user to start again. Because it
 lives in the session, it cannot be forged by editing a form field or a query
