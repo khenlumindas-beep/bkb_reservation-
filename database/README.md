@@ -6,7 +6,7 @@ creates is exactly the schema the application runs against — there is no
 hand-written SQL that can drift from the code.
 
 The live database was cleared on 9 November 2026; it now holds the eight tables,
-one admin account (`khen.lumindas`, ID `2025-0055`) and nothing else, so the first
+one admin account (`khen.lumindasa`, ID `2023-0206`) and nothing else, so the first
 account registered on demo day carries a real student number. This file still
 carries the test records the handout asks for, and importing it restores them.
 

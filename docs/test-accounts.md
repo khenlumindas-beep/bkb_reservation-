@@ -13,12 +13,14 @@ be opened on demo day:
 
 | Role | ID Number | Username | Password | Email |
 |---|---|---|---|---|
-| Admin | `2025-0055` | `khen.lumindas` | `Khen@Bkb2026` | `khen.lumindas@csucc.edu.ph` |
+| Admin | `2023-0206` | `khen.lumindasa` | `Khen@Bkb2026` | `khen.lumindas@csucc.edu.ph` |
 
 It is **email-verified**, its three questions are the seed's Q6, Q1 and Q3 with the
-answers below, and it has one row in `password_history`. Because it already owns
-`2025-0055`, that ID Number is registered — when you demonstrate the registration
-form, use a different genuine student number.
+answers below, and it has one row in `password_history`. The row was written
+directly in MySQL (section 13.1 says the admin is never made through the form), so
+its username carries a dot that the registration rule would refuse. Because it
+already owns `2023-0206`, that ID Number is registered — when you demonstrate the
+registration form, use a different genuine student number.
 
 Three demo accounts are kept in `database/court_reservation_db.sql`. After that
 dump is imported all three are present and already **email-verified**, so the

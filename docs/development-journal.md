@@ -214,8 +214,11 @@ ID Number typed on demo day is a genuine student number. The dump keeps the old
 rows, so the handout's "at least 5 test records per table" is still met by the
 deliverable, and `docs/test-accounts.md` now says which side each account lives on.
 Once that measurement was written down I created the one account the demo needs —
-`khen.lumindas`, ID `2025-0055`, role `admin`, the seed's three questions and a
-password history row — so the dashboard can be opened without registering first.
+role `admin`, the seed's three questions and a password history row — so the
+dashboard can be opened without registering first. It was first written as
+`khen.lumindas` / ID `2025-0055`; when the ID Number was finalised it became
+`khen.lumindasa` / ID `2023-0206`, and the questions, history and log rows that
+hang off it were carried across in the same statement.
 
 **Where I got stuck, and how I solved it.** The layout has to fit 1280×720 and 1920×916
 without a scrollbar, and measuring that headlessly was awkward: Chrome's
@@ -270,7 +273,7 @@ printed in the repository — the feature worked while protecting nothing. That 
 why `app_config.php` now writes a warning for as long as the placeholder is the
 key, and why I re-encrypted the rows instead of leaving them.
 
-**Commits this week:** 29 — the account page that decrypts the ID, the legacy
+**Commits this week:** 30 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -289,7 +292,9 @@ from it, and the label that points the ID Number field at the student number
 with a blue asterisk and an italic note instead of a hint line under the box,
 the removal of the encryption note under the Government ID field, and the reset
 that emptied every table so the final run starts with a real student number, and
-the admin account created afterwards, the popup that tells the visitor to
+the admin account created afterwards, the rename of that account to
+`khen.lumindasa` with ID `2023-0206`, which carried its questions, password history
+and log rows across with it, the popup that tells the visitor to
 finish the form when Register is pressed early, the measured layout change
 that centres that popup over a dimmed page and keeps the register card one
 height whether the fields are clean or full of errors, so pressing Register or

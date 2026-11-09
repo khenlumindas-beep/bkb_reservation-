@@ -55,7 +55,7 @@ Failures 1–3 use tier 1 (20 s), 4–6 use tier 2 (40 s), 7 and above use tier 
 | Development Journal (Appendix C) | [development-journal.md](development-journal.md) — six template rows per week |
 | Test accounts | [test-accounts.md](test-accounts.md) |
 | SQL dump | [../database/court_reservation_db.sql](../database/court_reservation_db.sql) — described in [../database/README.md](../database/README.md) |
-| Git repository | This folder; 56 commits across four weeks (12 October to 9 November 2026), tags `checkpoint-1` … `checkpoint-4` |
+| Git repository | This folder; 57 commits across four weeks (12 October to 9 November 2026), tags `checkpoint-1` … `checkpoint-4` |
 
 ---
 
@@ -68,7 +68,7 @@ Failures 1–3 use tier 1 (20 s), 4–6 use tier 2 (40 s), 7 and above use tier 
 3. Import the dump (PowerShell has no `<`, so pipe it):
    `Get-Content -Raw database/court_reservation_db.sql | C:\xampp\mysql\bin\mysql.exe -u root`.
 4. Open <http://localhost/bkb_reservation/>.
-5. Log in with the standing admin account — `khen.lumindas` / `Khen@Bkb2026` —
+5. Log in with the standing admin account — `khen.lumindasa` / `Khen@Bkb2026` —
    or with a demo account from [test-accounts.md](test-accounts.md) once the dump
    is imported. To add another admin, register normally and run
    `UPDATE users SET role = 'admin' WHERE username = '...'`.
