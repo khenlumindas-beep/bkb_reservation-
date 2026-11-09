@@ -6,6 +6,20 @@
 > right now — they live inside `database/court_reservation_db.sql`, and importing
 > that file puts them back exactly as described here.
 
+## Standing account in the live database
+
+The live database holds one account, created after the reset so the dashboard can
+be opened on demo day:
+
+| Role | ID Number | Username | Password | Email |
+|---|---|---|---|---|
+| Admin | `2025-0055` | `khen.lumindas` | `Khen@Bkb2026` | `khen.lumindas@csucc.edu.ph` |
+
+It is **email-verified**, its three questions are the seed's Q6, Q1 and Q3 with the
+answers below, and it has one row in `password_history`. Because it already owns
+`2025-0055`, that ID Number is registered — when you demonstrate the registration
+form, use a different genuine student number.
+
 Three demo accounts are kept in `database/court_reservation_db.sql`. After that
 dump is imported all three are present and already **email-verified**, so the
 demo can go straight to log-in (the log-in OTP still arrives, because that is a
