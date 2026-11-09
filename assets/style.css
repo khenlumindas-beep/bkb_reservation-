@@ -1689,7 +1689,7 @@ body.page-fit .tab-panels {
     /* Both tabs are stacked in one grid cell, so the card is always as tall
        as the taller tab and switching never moves the page. */
     display: grid;
-    align-content: start;
+    grid-template-rows: 1fr;
 }
 
 body.page-fit .tab-panel {
@@ -1959,6 +1959,87 @@ body.page-fit .register-card .alert-card {
 
     body.page-fit .register-card .form-note {
         margin-top: 4px;
+    }
+}
+
+/* ------------------------------------------------------------
+   Short screens (700-800px of viewport height)
+   The register card is the tallest page in the system, so it
+   tightens its own frame here instead of scrolling: the same
+   sixteen fields, less empty space around them.
+   ------------------------------------------------------------ */
+@media (max-height: 800px) and (min-width: 641px) {
+    /* The card needs the height the frame around it was using */
+    body.page-fit-register .system-strip,
+    body.page-fit-register .site-footer {
+        display: none;
+    }
+
+    body.page-fit-register .register-shell {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    body.page-fit .register-card .register-head {
+        padding-top: 2px;
+    }
+
+    body.page-fit .register-card .register-head .auth-heading {
+        font-size: 1.35rem;
+    }
+
+    body.page-fit .register-card .register-head .form-subtitle {
+        margin-bottom: 2px;
+    }
+
+    body.page-fit .tab-link {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    body.page-fit .tab-step {
+        width: 20px;
+        height: 20px;
+    }
+
+    body.page-fit .tab-panels {
+        padding: 6px 36px 6px;
+    }
+
+    body.page-fit .tab-panel .form-grid {
+        row-gap: 14px;
+    }
+
+    body.page-fit .tab-panel .form-group {
+        gap: 2px;
+    }
+
+    body.page-fit .tab-panel .form-group label {
+        line-height: 1.2;
+    }
+
+    body.page-fit .tab-panel .field-error {
+        font-size: 0.66rem;
+        margin-top: 1px;
+    }
+
+    body.page-fit .auth-main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+    body.page-fit .auth-main select {
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    body.page-fit .tab-nav {
+        padding-top: 4px;
+    }
+
+    body.page-fit .tab-nav .btn {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    body.page-fit .register-card .form-note {
+        margin-top: 2px;
     }
 }
 

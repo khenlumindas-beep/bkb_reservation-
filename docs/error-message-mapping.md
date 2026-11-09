@@ -96,6 +96,18 @@ never jumps. The same is true of the popup above, which is drawn over the page r
 than inside it. The rule lives in `@media (min-width: 641px)` in `assets/style.css`;
 below 640px wide the messages take their normal place under the field.
 
+## Keeping the register page on one screen
+
+The register card is the tallest page in the system, so it has three height tiers in
+`assets/style.css`. Above 800px of viewport height it uses the roomy frame. From 800px
+down to about 590px it tightens its own frame instead of scrolling: the thin system
+strip and the site footer step aside (the header still carries Home and Log in), the
+tab bar and buttons lose a few pixels, the field rows come closer together, and the
+error line shrinks to fit the gap. Below that the page scrolls by design, because
+nothing is ever hidden or cut off. Measured with headless Chrome: 624px of viewport
+on a 1280x720 window and 672px on a 1366x768 window both report a document height
+equal to the viewport, on both tabs and with twenty-one field errors showing.
+
 ## System and flow messages
 
 | Situation | Exact message | Where |

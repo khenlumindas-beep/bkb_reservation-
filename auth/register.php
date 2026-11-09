@@ -305,7 +305,7 @@ $tab_class = static function (string $tab) use ($active_tab, $tab_errors): strin
 
 $page_css = '';
 // The form is laid out to fill the viewport, so the page itself never scrolls.
-$body_class = ($step === 'form') ? 'page-fit' : '';
+$body_class = ($step === 'form') ? 'page-fit page-fit-register' : '';
 $page_title = 'Register - ' . APP_NAME;
 include __DIR__ . '/../includes/header.php';
 ?>
