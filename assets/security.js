@@ -332,6 +332,28 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
+        // Pressing Register while a tab is still unfinished: say it in a popup
+        // and jump to the first tab that has a problem.
+        const unfinishedPopup = document.createElement('div');
+        unfinishedPopup.className = 'form-popup';
+        unfinishedPopup.setAttribute('role', 'alert');
+        unfinishedPopup.hidden = true;
+        unfinishedPopup.innerHTML = '<span>Please complete your registration before we proceed.</span>'
+            + '<button type="button" class="btn" data-popup-ok>OK</button>';
+        document.body.appendChild(unfinishedPopup);
+
+        let unfinishedTimer = null;
+        const hideUnfinished = () => {
+            clearTimeout(unfinishedTimer);
+            unfinishedPopup.hidden = true;
+        };
+        const showUnfinished = () => {
+            unfinishedPopup.hidden = false;
+            clearTimeout(unfinishedTimer);
+            unfinishedTimer = setTimeout(hideUnfinished, 6000);
+        };
+        unfinishedPopup.querySelector('[data-popup-ok]').addEventListener('click', hideUnfinished);
+
         // Nothing is sent to the server until every tab passes
         tabForm.addEventListener('submit', (event) => {
             let firstPanel = null;
@@ -347,12 +369,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!firstPanel) return;
             event.preventDefault();
             show(firstPanel.dataset.panel);
+            showUnfinished();
             firstField.focus();
         });
 
         // Type to clear a message, leave the field to have it checked again
         tabForm.addEventListener('input', (event) => {
-            if (event.target.matches('input, select')) showError(event.target, '');
+            if (event.target.matches('input, select')) {
+                showError(event.target, '');
+                hideUnfinished();
+            }
         });
         tabForm.addEventListener('change', (event) => {
             if (event.target.matches('input, select')) checkField(event.target);

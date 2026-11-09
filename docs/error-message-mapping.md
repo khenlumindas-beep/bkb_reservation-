@@ -80,6 +80,9 @@ Browser-only helpers (they never replace the server rule):
 
 - `Please type the characters shown.` — the CAPTCHA box was left empty.
 - `This field is required.` — fallback for any `required` field with no rule of its own.
+- `Please complete your registration before we proceed.` — the Register button was
+  pressed while a tab still had an empty or invalid field. The page opens that tab,
+  focuses the first field that failed, and pops the message; nothing is sent.
 
 ## System and flow messages
 

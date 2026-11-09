@@ -1287,6 +1287,37 @@ select.has-error,
     font-size: 0.82rem;
 }
 
+/* "Please complete your registration" popup - shown when Register is pressed
+   with an unfinished tab. Fixed, so it never moves the page. */
+.form-popup {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: min(90vw, 460px);
+    padding: 14px 18px;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--danger);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.form-popup[hidden] {
+    display: none;
+}
+
+.form-popup .btn {
+    padding: 7px 14px;
+    font-size: 0.82rem;
+}
+
 .toggle-password {
     position: absolute;
     right: 10px;
