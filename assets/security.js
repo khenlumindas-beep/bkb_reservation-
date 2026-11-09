@@ -165,10 +165,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // The same rules as includes/validation.php, with the same wording.
         // ----------------------------------------------------------------
         const limits = {
-            userMin: parseInt(tabForm.dataset.minUsername || '8', 10),
-            userMax: parseInt(tabForm.dataset.maxUsername || '16', 10),
-            passMin: parseInt(tabForm.dataset.minPassword || '9', 10),
-            nameMax: parseInt(tabForm.dataset.maxName || '25', 10),
+            userMin: parseInt(tabForm.dataset.minUsername || '6', 10),
+            userMax: parseInt(tabForm.dataset.maxUsername || '17', 10),
+            passMin: parseInt(tabForm.dataset.minPassword || '10', 10),
+            nameMax: parseInt(tabForm.dataset.maxName || '26', 10),
         };
         const titleCase = /^[A-Z][a-z]*(?: [A-Z][a-z]*)*$/;
         // Place names keep their connectors small: "Agusan del Norte", "Davao de Oro".

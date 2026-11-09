@@ -273,7 +273,26 @@ printed in the repository — the feature worked while protecting nothing. That 
 why `app_config.php` now writes a warning for as long as the placeholder is the
 key, and why I re-encrypted the rows instead of leaving them.
 
-**Commits this week:** 30 — the account page that decrypts the ID, the legacy
+**The last correction: the seed digits.** The ID Number the project belongs to was
+finalised as `2023-0206`, so the two digits behind every limit are `0` and `6`,
+not the `5` and `5` the paragraphs above describe. That moved the password rule to
+at least 10 characters, the username to 6–17, the name fields to 26, the Forgot
+Password link to the second failure, the lockouts to 15/30/60 seconds, the code to
+3 minutes, the IP block to the fourteenth failure, and the questions to Q7, Q2 and
+Q4. The earlier entries keep their numbers because that is what the code did at
+the time; this paragraph is the final state. The switch itself was one value in
+`config.sample.php` — `app_config.php` reads the last two digits from it — but the
+seed table, the mapping, the threat model, the decisions, the test-account sheet
+and the database README all quote numbers, so each was re-derived from the
+formulas rather than edited by hand. The demo accounts' three questions were
+re-seeded to the new set with the answers `san jose elementary`, `mark` and
+`cruz`, and the new hashes went into the dump after importing it into a scratch
+database to prove it still loads. It was then measured on the running system: the
+Forgot Password link appeared after the second wrong password, the fourteenth
+wrong password wrote the `ip_blocks` row and the fifteenth said "Too many failed
+attempts from your network", and all three answers verify under the new questions.
+
+**Commits this week:** 31 — the account page that decrypts the ID, the legacy
 schemas moved into `database/legacy/`, the final dump, the database README,
 the seven documentation files, the fix that moved the AES key out of the
 sample file and re-encrypted the stored IDs, the cleanup that folded four
@@ -304,6 +323,9 @@ page so the whole card fits a 1280x720 or 1366x768 window without scrolling,
 and the consolidation that folded the change-password step into
 `auth/forgot_password.php` as its fourth stage, so the whole reset reads as one
 file and a forged jump ahead is logged as `RESET_REFUSED`, the verification of
-which re-ran the four outcomes the old page produced.
+which re-ran the four outcomes the old page produced, and the final seed
+correction that moved the two digits to 0/6 once the ID Number was settled as
+`2023-0206`, re-deriving eleven limits and the three questions and re-seeding
+the demo accounts and the dump.
 
 **Next:** the live demo.

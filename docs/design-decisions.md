@@ -23,11 +23,11 @@ produces better hashes with no code change, and old hashes still verify.
 ## 2. What makes a password strong (section 4.9)
 
 The meter counts four character classes — lowercase, uppercase, digit and
-symbol — and combines that with the seeded minimum length of 9:
+symbol — and combines that with the seeded minimum length of 10:
 
-- **Weak** — shorter than 9 characters, or fewer than two classes. Not accepted; the server rejects it with "Password is too weak. Use letters and numbers."
-- **Medium** — at least 9 characters with at least two classes (for example `basketball2026`).
-- **Strong** — at least 13 characters (`min + 4`) with at least three classes.
+- **Weak** — shorter than 10 characters, or fewer than two classes. Not accepted; the server rejects it with "Password is too weak. Use letters and numbers."
+- **Medium** — at least 10 characters with at least two classes (for example `basketball2026`).
+- **Strong** — at least 14 characters (`min + 4`) with at least three classes.
 
 Length dominates because every extra character multiplies the search space, while
 a symbol only multiplies it by the size of the symbol set; that is why the top
@@ -44,8 +44,8 @@ the same street, and the answer is often something a relative or a social-media
 profile already gives away. It is only ever compared with what the person types,
 never printed back, so nothing is lost by making it one-way. I hashed it with the
 same bcrypt call as a password, and hashed the lowercased, trimmed version, so
-"Bantay" and "bantay" both match — without that step users would lock themselves
-out over capitalisation. If the answers were stored as text (or merely
+"San Jose Elementary" and "san jose elementary" both match — without that step users
+would lock themselves out over capitalisation. If the answers were stored as text (or merely
 encrypted), one read of the `security_questions` table — or one careless
 screenshot — would hand over the reset path for every account, because the
 attacker does not need the password if they can answer the questions.
@@ -54,7 +54,7 @@ attacker does not need the password if they can answer the questions.
 
 **No.** A wrong or missing CAPTCHA is logged as `CAPTCHA_FAILED` and shown to the
 user, but it does not increment `users.failed_logins` and does not count toward
-the 13-per-10-minute IP threshold; only a wrong password does. My reason is that
+the 14-per-10-minute IP threshold; only a wrong password does. My reason is that
 the CAPTCHA test is not evidence of a password guess, and counting it would give
 an attacker a free denial of service: by sending garbage CAPTCHAs with someone
 else's username, they could burn through the 3rd-attempt lockouts and freeze an

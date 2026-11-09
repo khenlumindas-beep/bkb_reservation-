@@ -15,7 +15,7 @@ be opened on demo day:
 |---|---|---|---|---|
 | Admin | `2023-0206` | `khen.lumindasa` | `Khen@Bkb2026` | `khen.lumindas@csucc.edu.ph` |
 
-It is **email-verified**, its three questions are the seed's Q6, Q1 and Q3 with the
+It is **email-verified**, its three questions are the seed's Q7, Q2 and Q4 with the
 answers below, and it has one row in `password_history`. The row was written
 directly in MySQL (section 13.1 says the admin is never made through the form), so
 its username carries a dot that the registration rule would refuse. Because it
@@ -35,17 +35,17 @@ because every code for every demo account lands there.
 | User | `2026-9002` | `playerdemo1` | `BkbPlayer2026!` | `eunice.lorenzo@csucc.edu.ph` |
 | User | `2026-9003` | `playerdemo2` | `BkbPlayer2026!` | `eunice.lorenzo@csucc.edu.ph` |
 
-Security questions (the three the seed gives: Q6, Q1, Q3) and the answers for
+Security questions (the three the seed gives: Q7, Q2, Q4) and the answers for
 all three accounts:
 
 | Question | Answer |
 |---|---|
-| Q6 — What was the first song you learned by heart? | `bahay kubo` |
-| Q1 — What was the name of your first pet? | `bantay` |
-| Q3 — Who was your favorite teacher in high school? | `cruz` |
+| Q7 — What was the name of your elementary school? | `san jose elementary` |
+| Q2 — Who was your best friend in elementary school? | `mark` |
+| Q4 — What is your mother's maiden first name? | `cruz` |
 
-Answers are stored as bcrypt hashes of the lowercased text, so `Bahay Kubo` or
-`BAHAY KUBO` also works on the Forgot Password page.
+Answers are stored as bcrypt hashes of the lowercased text, so `San Jose Elementary`
+or `SAN JOSE ELEMENTARY` also works on the Forgot Password page.
 
 ## Starting from the empty database (the real run)
 
@@ -53,8 +53,8 @@ With the tables cleared, the first thing to do is register with a genuine
 student number:
 
 1. Open `auth/register.php` and type your own ID Number, for example
-   `2025-0055`. The three questions are the seed's Q6, Q1 and Q3, and the
-   password must be at least 9 characters.
+   `2024-0113`. The three questions are the seed's Q7, Q2 and Q4, and the
+   password must be at least 10 characters.
 2. Confirm the code that arrives by email.
 3. That account is an ordinary user. To give it the dashboard as well, promote
    it once:
@@ -66,7 +66,7 @@ student number:
    Registration always writes `user`; the column accepts `user` or `admin`.
 
 Nothing about the seed has to be entered by hand, and no row has to exist first:
-the limits 9 / 8–16 / 25 / 20-40-80 / 5 / 5 / 13 and the questions Q6, Q1, Q3 are
+the limits 10 / 6–17 / 26 / 15-30-60 / 3 / 5 / 14 and the questions Q7, Q2, Q4 are
 already in force on the empty database, because they are computed from the
 student number in the configuration.
 

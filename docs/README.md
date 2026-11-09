@@ -10,10 +10,10 @@ The first page holds the seed table (section 2.2) as required.
 
 ## 1. Seed table (section 2.2, first page)
 
-Student number ends in **55**, so **D1 = 5** (second-to-last digit) and **D2 = 5** (last digit).
+Student number ends in **06**, so **D1 = 0** (second-to-last digit) and **D2 = 6** (last digit).
 Every value below is produced by the formulas at runtime in
 `includes/app_config.php`, so the code and this table can never drift apart.
-The config records the number itself (`'student_number' => '2025-0055'`) and the
+The config records the number itself (`'student_number' => '2023-0206'`) and the
 two digits are read from it when the page is built, so there is no separate D1
 or D2 to mistype. Nothing in the database stores them: with every table emptied
 the same numbers still come out, because they are computed from the number
@@ -22,23 +22,23 @@ and never changes these values.
 
 | Parameter | Formula | Example (D1=4, D2=7) | Mine |
 |---|---|---|---|
-| Min username length | `6 + (D1 mod 3)` | 7 | **8** |
-| Max username length | `16 + (D2 mod 5)` | 18 | **16** |
-| Min password length | `8 + (D2 mod 4)` | 11 | **9** |
-| Max length of each name field | `20 + D2` | 27 | **25** |
-| Failed log-ins before "Forgot Password?" appears | `2 + (D1 mod 2)` | 2 | **3** |
-| Lockout tier 1 (seconds) | `15 + D1` | 19 | **20** |
-| Lockout tier 2 (seconds) | `30 + (2 × D1)` | 38 | **40** |
-| Lockout tier 3 (seconds) | `60 + (4 × D1)` | 76 | **80** |
-| OTP expiry (minutes) | `3 + (D2 mod 3)` | 4 | **5** |
+| Min username length | `6 + (D1 mod 3)` | 7 | **6** |
+| Max username length | `16 + (D2 mod 5)` | 18 | **17** |
+| Min password length | `8 + (D2 mod 4)` | 11 | **10** |
+| Max length of each name field | `20 + D2` | 27 | **26** |
+| Failed log-ins before "Forgot Password?" appears | `2 + (D1 mod 2)` | 2 | **2** |
+| Lockout tier 1 (seconds) | `15 + D1` | 19 | **15** |
+| Lockout tier 2 (seconds) | `30 + (2 × D1)` | 38 | **30** |
+| Lockout tier 3 (seconds) | `60 + (4 × D1)` | 76 | **60** |
+| OTP expiry (minutes) | `3 + (D2 mod 3)` | 4 | **3** |
 | Idle session timeout (minutes) | `5 + (D1 mod 5)` | 9 | **5** |
-| IP block threshold (failures in 10 min, any account) | `8 + D2` | 15 | **13** |
-| Auth question A | `Q[(D2 mod 8) + 1]` | Q8 | **Q6 — "What was the first song you learned by heart?"** |
-| Auth question B | `Q[((D2 + 3) mod 8) + 1]` | Q3 | **Q1 — "What was the name of your first pet?"** |
-| Auth question C | `Q[((D2 + 5) mod 8) + 1]` | Q5 | **Q3 — "Who was your favorite teacher in high school?"** |
+| IP block threshold (failures in 10 min, any account) | `8 + D2` | 15 | **14** |
+| Auth question A | `Q[(D2 mod 8) + 1]` | Q8 | **Q7 — "What was the name of your elementary school?"** |
+| Auth question B | `Q[((D2 + 3) mod 8) + 1]` | Q3 | **Q2 — "Who was your best friend in elementary school?"** |
+| Auth question C | `Q[((D2 + 5) mod 8) + 1]` | Q5 | **Q4 — "What is your mother's maiden first name?"** |
 
 Lockout maths: the account is frozen on the 3rd, 6th and 9th consecutive failure.
-Failures 1–3 use tier 1 (20 s), 4–6 use tier 2 (40 s), 7 and above use tier 3 (80 s).
+Failures 1–3 use tier 1 (15 s), 4–6 use tier 2 (30 s), 7 and above use tier 3 (60 s).
 
 ---
 
@@ -55,7 +55,7 @@ Failures 1–3 use tier 1 (20 s), 4–6 use tier 2 (40 s), 7 and above use tier 
 | Development Journal (Appendix C) | [development-journal.md](development-journal.md) — six template rows per week |
 | Test accounts | [test-accounts.md](test-accounts.md) |
 | SQL dump | [../database/court_reservation_db.sql](../database/court_reservation_db.sql) — described in [../database/README.md](../database/README.md) |
-| Git repository | This folder; 57 commits across four weeks (12 October to 9 November 2026), tags `checkpoint-1` … `checkpoint-4` |
+| Git repository | This folder; 58 commits across four weeks (12 October to 9 November 2026), tags `checkpoint-1` … `checkpoint-4` |
 
 ---
 

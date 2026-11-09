@@ -61,8 +61,8 @@ define('APP_LOG_DIR', dirname(__DIR__) . '/logs');
    typed once in the config; the digits are read from it so they cannot drift. */
 $seed_digits = preg_replace('/\D/', '', (string) ($APP['student_number'] ?? ''));
 if (strlen($seed_digits) < 2) {
-    error_log('BKB: student_number is missing or malformed in the config - falling back to the documented 2025-0055');
-    $seed_digits = '55';
+    error_log('BKB: student_number is missing or malformed in the config - falling back to the documented 2023-0206');
+    $seed_digits = '06';
 }
 define('SEED_D1', (int) $seed_digits[strlen($seed_digits) - 2]);
 define('SEED_D2', (int) $seed_digits[strlen($seed_digits) - 1]);
