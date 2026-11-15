@@ -13,6 +13,17 @@
 require_once __DIR__ . '/../includes/database.php';
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/validation.php';
+
+/**
+ * The question step always offers three choices. For an unknown username the
+ * server shows this fixed set instead of the whole bank, so the number of
+ * questions cannot tell an attacker whether the account exists. The keys are
+ * the answer slots (1-3) so the form posts the same field names either way.
+ */
+function reset_decoy_questions(): array
+{
+    return [1 => SEED_QUESTIONS[0], 2 => SEED_QUESTIONS[1], 3 => SEED_QUESTIONS[2]];
+}
 app_session_start();
 send_security_headers();
 
@@ -20,7 +31,7 @@ $error = '';
 $info = take_flash('info');
 $stage = $_SESSION['reset_stage'] ?? 'identify';
 $reset_id = $_SESSION['reset_id'] ?? null;
-$reset_questions = $_SESSION['reset_questions'] ?? QUESTION_BANK;
+$reset_questions = $_SESSION['reset_questions'] ?? reset_decoy_questions();
 
 // The last step needs proof that the emailed code was passed. The proof lives
 // in the session (never in a form field), is tied to the account id the server
@@ -59,7 +70,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $reset_id = $user['registration_id'] ?? null;
                 // Only the questions this account actually stored: one for new
                 // accounts, three for anyone who registered before the change.
-                $reset_questions = QUESTION_BANK;
+                // An unknown username gets the same fixed three questions, so
+                // the page cannot betray that the account does not exist
+                // (handout section 10: behave exactly as if it did).
+                $reset_questions = reset_decoy_questions();
                 if ($user) {
                     $stmt = $pdo->prepare('SELECT question1, question2, question3 FROM security_questions WHERE registration_id = ?');
                     $stmt->execute([$user['registration_id']]);
@@ -74,6 +88,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($stored) {
                             $reset_questions = $stored;
                         }
+                    } else {
+                        // No question row at all: keep the page shape identical.
+                        $reset_questions = reset_decoy_questions();
                     }
                 }
                 $_SESSION['reset_id'] = $reset_id;
