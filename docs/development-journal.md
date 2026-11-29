@@ -512,13 +512,24 @@ rendered only when the page is answering a failed attempt or a running lock, so 
 refresh returns the card to its quiet state.
 
 Forgot Password lost its whole branding column. The four stages — identify, security
-question, code, new password — now share one standard 412px card: heading, the message
-directly under it, then the line that introduces the step reading on from that message
-as its continuation, the fields, one red action and the "Back to log-in" line. The
-question panel, the resend link and the notes were brought down to the same 10px
-corners and the same quieter type so no step looks like a different product, and the
-whole flow was measured to fit a single screen at every stage, so the page no longer
-shows a scrollbar.
+question, code, new password — now share one standard card on a plain light page: no
+court photograph behind it and no glass panel, just a white 396px card, dark text,
+ordinary fields and one red button, the shape a visitor already knows from any log-in
+form. Inside it: heading, the message directly under it, then the line that introduces
+the step reading on from that message as its continuation, the fields, one red action
+and the "Back to log-in" line. The question panel, the resend link and the notes were
+brought down to the same 10px corners and the same quieter type so no step looks like
+a different product, and the whole flow was measured to fit a single screen at every
+stage, so the page no longer shows a scrollbar.
+
+**The session says goodbye properly.** A signed-in page now ends a session that has sat
+idle for fifteen minutes, and every protected page sends `Cache-Control: no-store`
+so the back button cannot bring a page back out of the cache. For the demonstration the
+same guard is shortened to ten seconds, and it runs on the server and counts from the
+moment of sign-in, not from the last click: clicking, typing or scrolling does not keep
+the session alive, so it closes ten seconds after sign-in even while the page is still
+being used. The next request then lands on the log-in page with "Your session has
+ended. Please log in again."
 
 **Where I got stuck, and how I solved it.** Two of the animations were invisible in my
 first tests. The arrival fade used `requestAnimationFrame`, which does not tick in a
