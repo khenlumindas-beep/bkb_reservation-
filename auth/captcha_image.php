@@ -35,9 +35,9 @@ $image = imagecreatetruecolor($width, $height);
 $background = imagecolorallocate($image, 16, 21, 27);
 $noise      = imagecolorallocatealpha($image, 125, 145, 170, 100);
 $inks = [
-    imagecolorallocate($image, 255, 138, 76),
+    imagecolorallocate($image, 242, 88, 95),
     imagecolorallocate($image, 236, 242, 248),
-    imagecolorallocate($image, 255, 176, 128),
+    imagecolorallocate($image, 255, 158, 158),
 ];
 
 imagefilledrectangle($image, 0, 0, $width, $height, $background);
@@ -54,9 +54,15 @@ for ($i = 0; $i < 6; $i++) {
     );
 }
 
-// One scaled, rotated character at a time
-$x = 12;
-foreach (str_split($code) as $character) {
+// One scaled, rotated character at a time, centred as a block so a sixth
+// character never crowds the right edge of the image.
+$characters = str_split($code);
+$cell       = 24;
+$glyph_span = 40;
+$block      = $glyph_span + (count($characters) - 1) * $cell;
+$x          = (int) max(8, ($width - $block) / 2);
+
+foreach ($characters as $character) {
     $glyph = imagecreatetruecolor(20, 28);
     imagefilledrectangle($glyph, 0, 0, 20, 28, $background);
     imagestring($glyph, 5, 5, 6, $character, $inks[array_rand($inks)]);
@@ -67,7 +73,7 @@ foreach (str_split($code) as $character) {
     imagecopy($image, $glyph, $x, random_int(8, 14), 0, 0, imagesx($glyph), imagesy($glyph));
     imagedestroy($glyph);
 
-    $x += random_int(22, 25);
+    $x += $cell;
 }
 
 // Specks on top, so the rotated corners blend into the noise

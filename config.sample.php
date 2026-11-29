@@ -4,14 +4,9 @@
  *
  * Copy this file to C:/xampp/bkb_config/config.php (OUTSIDE the web root)
  * and put your real values there. The app loads that external file first.
- *
- * This is the student number the project belongs to. The seed takes its last
- * two digits: D2 = last digit, D1 = second-to-last digit (2023-0206 gives
- * D1 = 0, D2 = 6), so the number is typed once, here, and nothing repeats it.
  */
 return [
     'app_name'        => 'Basketball Court Reservation',
-    'student_number'  => '2023-0206',
 
     'db_host'         => 'localhost',
     'db_name'         => 'court_reservation_db',

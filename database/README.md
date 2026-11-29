@@ -6,7 +6,7 @@ creates is exactly the schema the application runs against — there is no
 hand-written SQL that can drift from the code.
 
 The live database was cleared on 9 November 2026; it now holds the eight tables,
-one admin account (`khen.lumindasa`, ID `2023-0206`) and nothing else, so the first
+one admin account (`khen.lumindas`, ID `2023-0206`) and nothing else, so the first
 account registered on demo day carries a real student number. This file still
 carries the test records the handout asks for, and importing it restores them.
 
@@ -48,13 +48,13 @@ into a scratch database and comparing table by table.
 | Table | Rows | What it holds |
 |---|---|---|
 | `users` | 6 | Accounts: registration ID (`xxxx-xxxx`), username, bcrypt password hash, full name, birthdate, address, jersey number, skill level, emergency contact, encrypted Government ID, consent timestamp |
-| `security_questions` | 6 | The three questions chosen for each account (seed: Q7, Q2, Q4), with the answer stored as a bcrypt hash of the lowercased text |
-| `reservations` | 5 | Court bookings — date, start and end time, full or half court, team name, status |
+| `security_questions` | 6 | The three questions chosen for each account (demo rows keep Q7, Q2, Q4), with the answer stored as a bcrypt hash of the lowercased text |
+| `reservations` | 5 | Court bookings — owner account (`user_id`), date, start and end time, full or half court, team name, status |
 | `otp_codes` | 12 | Issued codes: registration, log-in and reset, with expiry, used flag and attempt counter |
 | `activity_log` | 103 | The audit trail from section 13.4 — event type, username, IP, browser, detail, timestamp |
 | `security_flags` | 5 | Rows written by `scripts/monitor.php` and by the lockout logic, one per day per condition |
 | `password_history` | 9 | The last three password hashes per account, which is what refuses reuse |
-| `ip_blocks` | 5 | Addresses blocked after 14 failed log-ins in 10 minutes, with the expiry of the block |
+| `ip_blocks` | 5 | Addresses blocked after 10 failed log-ins in 10 minutes, with the expiry of the block |
 
 The demo accounts (`admindemo`, `playerdemo1`, `playerdemo2`) and their passwords
 are in `docs/test-accounts.md`. The older rows (`admin`, `player01`, `juantest`)

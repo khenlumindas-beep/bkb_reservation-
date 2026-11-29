@@ -1,6 +1,6 @@
 <?php
 /**
- * Configuration loader + seeded values.
+ * Configuration loader + security settings.
  *
  * Loads config.sample.php for safe defaults, then overrides with the real
  * secrets from C:/xampp/bkb_config/config.php (outside the web root) when
@@ -56,27 +56,19 @@ define('MAIL_FROM_NAME', (string) ($APP['mail_from_name'] ?? APP_NAME));
 
 define('APP_LOG_DIR', dirname(__DIR__) . '/logs');
 
-/* Seeded parameters - section 2.2 of the handout.
-   D2 = last digit of the student number, D1 = second-to-last. The number is
-   typed once in the config; the digits are read from it so they cannot drift. */
-$seed_digits = preg_replace('/\D/', '', (string) ($APP['student_number'] ?? ''));
-if (strlen($seed_digits) < 2) {
-    error_log('BKB: student_number is missing or malformed in the config - falling back to the documented 2023-0206');
-    $seed_digits = '06';
-}
-define('SEED_D1', (int) $seed_digits[strlen($seed_digits) - 2]);
-define('SEED_D2', (int) $seed_digits[strlen($seed_digits) - 1]);
-define('MIN_USERNAME_LENGTH', 6 + (SEED_D1 % 3));
-define('MAX_USERNAME_LENGTH', 16 + (SEED_D2 % 5));
-define('MIN_PASSWORD_LENGTH', 8 + (SEED_D2 % 4));
-define('MAX_NAME_LENGTH', 20 + SEED_D2);
-define('FORGOT_AFTER_FAILURES', 2 + (SEED_D1 % 2));
-define('LOCKOUT_TIER_1', 15 + SEED_D1);
-define('LOCKOUT_TIER_2', 30 + (2 * SEED_D1));
-define('LOCKOUT_TIER_3', 60 + (4 * SEED_D1));
-define('OTP_EXPIRY_MINUTES', 3 + (SEED_D2 % 3));
-define('IDLE_TIMEOUT_MINUTES', 5 + (SEED_D1 % 5));
-define('IP_BLOCK_THRESHOLD', 8 + SEED_D2);
+/* Security settings - the fixed values from the final-project instructions.
+   They no longer come from a student number or a seed formula. */
+define('MIN_USERNAME_LENGTH', 6);
+define('MAX_USERNAME_LENGTH', 20);
+define('MIN_PASSWORD_LENGTH', 8);
+define('MAX_NAME_LENGTH', 50);
+define('FORGOT_AFTER_FAILURES', 2);
+define('LOCKOUT_TIER_1', 15);
+define('LOCKOUT_TIER_2', 30);
+define('LOCKOUT_TIER_3', 60);
+define('OTP_EXPIRY_MINUTES', 5);
+define('IDLE_TIMEOUT_MINUTES', 15);
+define('IP_BLOCK_THRESHOLD', 10);
 
 /* Section 4.2: the system's own fields. Skill Level is the dropdown kind, so the
    server checks every posted value against this list - a dropdown can be faked. */
@@ -94,8 +86,12 @@ $question_bank = [
     8 => 'What dish did you cook for the first time?',
 ];
 define('QUESTION_BANK', $question_bank);
-define('SEED_QUESTIONS', [
-    $question_bank[(SEED_D2 % 8) + 1],
-    $question_bank[((SEED_D2 + 3) % 8) + 1],
-    $question_bank[((SEED_D2 + 5) % 8) + 1],
+
+/* Forgotten-password decoys: a fixed first three so an unknown username shows
+   the same page shape as a real one. Accounts store whichever questions their
+   owner picked at registration. */
+define('DECOY_QUESTIONS', [
+    1 => $question_bank[1],
+    2 => $question_bank[2],
+    3 => $question_bank[3],
 ]);

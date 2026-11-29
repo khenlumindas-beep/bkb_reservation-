@@ -14,14 +14,16 @@
     /* Text */
     --text: #edf1f6;
     --text-muted: #94a2b4;
-    --text-dim: #64748b;
+    --text-dim: #7c8b9e;
 
     /* Brand */
-    --brand: #ff5f1f;
-    --brand-hover: #ff7a42;
-    --brand-deep: #e8480d;
-    --brand-soft: rgba(255, 95, 31, 0.13);
-    --brand-line: rgba(255, 95, 31, 0.35);
+    --brand: #d81b24;
+    --brand-hover: #f2585f;
+    --brand-deep: #9d0e15;
+    --brand-press: #7d0a10;
+    --on-brand: #ffffff;
+    --brand-soft: rgba(216, 27, 36, 0.14);
+    --brand-line: rgba(216, 27, 36, 0.38);
 
     /* Status */
     --success: #2ecc71;
@@ -38,6 +40,12 @@
     --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
     --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     --font: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* Chrome: the black header bar and the fixed left rail */
+    --header-h: 88px;
+    --rail-w: 268px;
+    --chrome: #05070a;
+    --chrome-line: #1b202b;
 }
 
 *,
@@ -50,13 +58,18 @@
 
 html {
     scroll-behavior: smooth;
+    /* Validation messages make the form taller. Keep the page scrollbar's
+       lane reserved up front so it slides into a lane that is already there
+       instead of popping in and shifting the whole page sideways. */
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
 }
 
 body {
     min-height: 100vh;
     background-color: var(--bg);
     background-image:
-        radial-gradient(circle at 12% -10%, rgba(255, 95, 31, 0.10), transparent 45%),
+        radial-gradient(circle at 12% -10%, rgba(216, 27, 36, 0.10), transparent 45%),
         radial-gradient(circle at 88% 0%, rgba(46, 204, 113, 0.05), transparent 40%);
     background-repeat: no-repeat;
     color: var(--text);
@@ -155,47 +168,35 @@ code {
     font-size: 1rem;
 }
 
+.gov-id-note {
+    margin-top: 6px;
+    font-size: 0.82rem;
+}
+
+.gov-id-value {
+    color: #ff1a28;
+    font-size: 1rem;
+}
+
 .text-muted {
     color: var(--text-muted);
 }
 
 
 /* ============================================================
-   SYSTEM NAME STRIP  (handout 3.1 - above the header)
-   ============================================================ */
-.system-strip {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 28px;
-    padding: 5px 24px;
-    background: var(--bg-soft);
-    border-bottom: 1px solid var(--border-soft);
-    flex-shrink: 0;
-}
-
-.system-strip-name {
-    font-size: 0.7rem;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.22em;
-    text-align: center;
-    text-transform: uppercase;
-    color: var(--brand);
-}
-
-
-/* ============================================================
    HEADER & NAVIGATION  (includes/header.php)
+   One black bar on every page: the crest on the left, the
+   account controls on the right.
    ============================================================ */
+/* Section 3.1: the approved system name, printed above the header on every
+   page. */
 .site-header {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(9, 11, 14, 0.82);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border-soft);
+    flex-shrink: 0;
+    background: var(--chrome);
+    border-bottom: 1px solid var(--chrome-line);
 }
 
 .header-inner {
@@ -203,9 +204,9 @@ code {
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    max-width: 1220px;
-    margin: 0 auto;
-    padding: 14px 24px;
+    width: 100%;
+    min-height: var(--header-h);
+    padding: 0 26px 0 18px;
 }
 
 .logo-link {
@@ -222,7 +223,7 @@ code {
     border-radius: 12px;
     background: linear-gradient(140deg, var(--brand), var(--brand-deep));
     color: #fff;
-    box-shadow: 0 6px 18px rgba(255, 95, 31, 0.32);
+    box-shadow: 0 6px 18px rgba(216, 27, 36, 0.32);
 }
 
 .logo-mark svg {
@@ -268,48 +269,122 @@ code {
     flex-wrap: wrap;
 }
 
-.site-nav > a {
-    padding: 8px 14px;
-    border-radius: 999px;
+/* Generic header links are gone: every header link is a .nav-pill-btn, and
+   these older rules were overriding the pill geometry and colours. */
+
+
+/* ============================================================
+   APP SHELL & SIDEBAR  (signed-in pages: dashboard, reservations,
+   booking, my account - includes/sidebar.php)
+   The rail is pinned to the left edge and never scrolls with the
+   page; the content starts at its right edge, with no gap.
+   ============================================================ */
+.app-body {
+    display: block;
+    flex: 1;
+    width: 100%;
+    padding-left: var(--rail-w);
+}
+
+.app-main {
+    min-width: 0;
+    padding: 26px 34px 44px;
+}
+
+.app-sidebar {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    bottom: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    width: var(--rail-w);
+    padding: 18px 14px 22px;
+    overflow-y: auto;
+    background: var(--chrome);
+    border-right: 1px solid var(--chrome-line);
+}
+
+.sidebar-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 4px;
+}
+
+.sidebar-label {
+    padding: 0 12px 10px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+/* One panel, two groups, a rule between them instead of a second card. */
+.sidebar-group + .sidebar-group {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* The footer sits beside the rail, never under it. */
+body.app-shell .site-footer {
+    margin-left: var(--rail-w);
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 10px;
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--text-muted);
-    transition: color 0.18s ease, background 0.18s ease;
+    transition: color 0.16s ease, background 0.16s ease;
 }
 
-.site-nav > a:hover {
-    color: var(--text);
+.sidebar-link svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    opacity: 0.8;
+}
+
+.sidebar-link:hover {
     background: var(--surface-2);
-}
-
-.nav-welcome {
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-dim);
-    padding-right: 8px;
-}
-
-.site-nav > a.nav-login {
-    background: linear-gradient(140deg, var(--brand), var(--brand-deep));
-    color: #fff;
-    font-weight: 600;
-    box-shadow: 0 6px 16px rgba(255, 95, 31, 0.28);
-}
-
-.site-nav > a.nav-login:hover {
-    background: linear-gradient(140deg, var(--brand-hover), var(--brand));
-    color: #fff;
-}
-
-.site-nav > a.nav-ghost {
-    border: 1px solid var(--border);
     color: var(--text);
 }
 
-.site-nav > a.nav-ghost:hover {
-    border-color: var(--brand-line);
+.sidebar-link.is-active {
     background: var(--brand-soft);
+    box-shadow: inset 3px 0 0 var(--brand);
     color: var(--brand-hover);
+    font-weight: 600;
+}
+
+.sidebar-link.is-active svg {
+    opacity: 1;
+}
+
+/* The page title sits level with the first sidebar panel instead of being
+   pushed down by the full-width page padding. */
+.app-main .page-hero,
+.app-main .booking-hero {
+    padding-top: 0;
+}
+
+.app-main .section-head {
+    margin: 0 0 32px;
+    text-align: left;
 }
 
 
@@ -325,19 +400,19 @@ code {
     border: 1px solid transparent;
     border-radius: 999px;
     background: linear-gradient(140deg, var(--brand), var(--brand-deep));
-    color: #fff;
+    color: var(--on-brand);
     font-size: 0.95rem;
     font-weight: 600;
     letter-spacing: 0.01em;
     line-height: 1.2;
     transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-    box-shadow: 0 10px 24px rgba(255, 95, 31, 0.24);
+    box-shadow: 0 10px 24px rgba(216, 27, 36, 0.24);
 }
 
 .btn:hover {
-    background: linear-gradient(140deg, var(--brand-hover), var(--brand));
+    background: linear-gradient(140deg, var(--brand-deep), var(--brand-press));
     transform: translateY(-1px);
-    box-shadow: 0 14px 30px rgba(255, 95, 31, 0.32);
+    box-shadow: 0 14px 30px rgba(216, 27, 36, 0.38);
 }
 
 .btn:active {
@@ -395,31 +470,6 @@ code {
     font-size: 0.85rem;
 }
 
-.btn-login {
-    width: 100%;
-    padding: 14px 24px;
-    border: none;
-    border-radius: 999px;
-    background: linear-gradient(140deg, var(--brand), var(--brand-deep));
-    color: #fff;
-    font-size: 0.98rem;
-    font-weight: 600;
-    margin-top: 6px;
-    box-shadow: 0 12px 28px rgba(255, 95, 31, 0.3);
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-
-.btn-login:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 16px 34px rgba(255, 95, 31, 0.38);
-}
-
-.btn-login:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-}
-
 
 /* ============================================================
    CARDS, ALERTS & SURFACES  (shared)
@@ -438,41 +488,195 @@ code {
     margin: 12px 0 20px;
 }
 
-.alert {
-    padding: 12px 16px;
-    border-radius: var(--radius-sm);
-    font-size: 0.9rem;
+/* ============================================================
+   MESSAGES — errors, confirmations and notes  (includes/notice.php)
+   One block for every page. The sentence keeps the reading colour and
+   only the icon chip carries the state colour, so an error on the login
+   page looks exactly like an error anywhere else.
+   ============================================================ */
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 12px 15px 12px 14px;
+    border: none;
+    border-left: 3px solid var(--border-strong, #33404f);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: rgba(255, 255, 255, 0.035);
+    font-size: 0.89rem;
+    line-height: 1.55;
+    color: var(--text);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Green log-in notices leave on their own after a few seconds (security.js). */
+.notice.notice-dismissing {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+.notice-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+}
+
+.notice-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+.notice-text {
+    margin: 0;
+}
+
+/* Messages speak in the page's own voice: emphasis inside a notice is a
+   gentle weight, never bold. */
+.notice-text strong {
     font-weight: 500;
-    margin-bottom: 18px;
-    border: 1px solid transparent;
 }
 
-.alert-error {
-    background: var(--danger-soft);
-    border-color: rgba(255, 82, 82, 0.35);
-    color: #ff9b9b;
+/* A message that follows the page subtitle keeps it close to that subtitle */
+.form-subtitle + .notice {
+    margin-top: -8px;
 }
 
-.alert-success {
-    background: var(--success-soft);
-    border-color: rgba(46, 204, 113, 0.32);
-    color: #7ee2a8;
+.notice-error {
+    background: rgba(255, 82, 82, 0.07);
+    border-left-color: var(--danger);
 }
 
-.alert-card {
-    margin-bottom: 22px;
+.notice-error .notice-icon {
+    background: rgba(255, 82, 82, 0.16);
+    color: #ff8f8f;
 }
 
-.alert-card-success {
-    background: var(--success-soft);
-    border: 1px solid rgba(46, 204, 113, 0.32);
-    color: #7ee2a8;
+.notice-success {
+    background: rgba(46, 204, 113, 0.07);
+    border-left-color: var(--success);
 }
 
-.alert-card-error {
-    background: var(--danger-soft);
-    border: 1px solid rgba(255, 82, 82, 0.35);
-    color: #ff9b9b;
+.notice-success .notice-icon {
+    background: rgba(46, 204, 113, 0.16);
+    color: #5fd694;
+}
+
+.notice-warning {
+    background: rgba(245, 181, 68, 0.07);
+    border-left-color: var(--warning);
+}
+
+/* "Wrong password" attempt banner on the log-in screen: the plain error notice
+   sits above it, this one carries the attempt dots and the tries left. It is a
+   quiet box like every other message - the sentence stays unbolded, and the
+   whole line keeps to one row until the card is too narrow for it. */
+.pw-attempt-banner {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* A message costs the card height, so inside the login card it keeps a tight
+   footprint: one short line added, never two blocks' worth. */
+.login-form-col .notice {
+    margin-bottom: 14px;
+    padding: 10px 13px;
+}
+
+/* Under the field a message is a line of text, not another box: the card has
+   enough edges already, and the field above keeps the eye. */
+/* The message is a box again, but evenly rounded: no rail down the left
+   edge, just the rounded corners and the small type. */
+.login-form-col .notice-slot .notice {
+    margin: 0 0 9px;
+    padding: 8px 11px;
+    gap: 7px;
+    align-items: center;
+    border-left: 0;
+    border-radius: 10px;
+    font-size: 0.74rem;
+    line-height: 1.38;
+}
+
+.login-form-col .notice-slot .notice-icon,
+.login-form-col .notice-slot .notice-icon svg {
+    width: 13px;
+    height: 13px;
+}
+
+.login-form-col .notice-slot .notice-icon {
+    margin-top: 2px;
+}
+
+.login-form-col .notice-slot .notice-text {
+    font-size: 0.74rem;
+    line-height: 1.4;
+}
+
+/* The attempt counter rides inside the message, one size down. */
+.login-form-col .notice-slot .pw-attempt-count {
+    font-size: 0.68rem;
+}
+
+.login-form-col .notice-slot .pw-dot {
+    width: 6px;
+    height: 6px;
+}
+
+.pw-attempt-banner .notice-text {
+    flex: 1;
+    white-space: nowrap;
+    color: #ff8f8f;
+}
+
+.pw-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+}
+
+.pw-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: rgba(255, 82, 82, 0.25);
+    transition: background 0.2s ease;
+}
+
+.pw-dot.is-filled {
+    background: var(--danger, #d81b24);
+}
+
+.pw-attempt-count {
+    flex: none;
+    margin-left: auto;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: #ff8f8f;
+    white-space: nowrap;
+}
+
+.notice-warning .notice-icon {
+    background: rgba(245, 181, 68, 0.16);
+    color: #f5c775;
+}
+
+.notice-info {
+    background: rgba(79, 142, 247, 0.07);
+    border-left-color: #4f8ef7;
+}
+
+.notice-info .notice-icon {
+    background: rgba(79, 142, 247, 0.16);
+    color: #8fb8fb;
 }
 
 
@@ -660,7 +864,7 @@ code {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     gap: 26px;
-    align-items: start;
+    align-items: stretch;
 }
 
 .info-content h2 {
@@ -722,6 +926,40 @@ code {
     background: var(--brand);
 }
 
+/* The home-page policy box reads as a clean list of statements rather than a
+   bulleted handout: no markers, with a hairline between points. */
+.policy-list-plain {
+    gap: 0;
+}
+
+.policy-list-plain li {
+    padding: 10px 0 10px 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.policy-list-plain li:first-child {
+    padding-top: 0;
+}
+
+.policy-list-plain li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.policy-list-plain li::before {
+    display: none;
+}
+
+/* The policies sit with the community copy instead of in a separate card. */
+.policy-inline {
+    margin-top: 24px;
+}
+
+.schedule-card {
+    display: flex;
+    flex-direction: column;
+}
+
 .schedule-card h3 {
     font-size: 0.95rem;
     font-weight: 700;
@@ -730,7 +968,10 @@ code {
 
 .schedule-list {
     list-style: none;
-    display: grid;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
     gap: 2px;
 }
 
@@ -770,7 +1011,7 @@ code {
     padding: 40px 44px;
     border-radius: var(--radius-lg);
     background:
-        radial-gradient(circle at 92% 20%, rgba(255, 95, 31, 0.28), transparent 55%),
+        radial-gradient(circle at 92% 20%, rgba(216, 27, 36, 0.28), transparent 55%),
         linear-gradient(120deg, #151b23, #0e1218);
     border: 1px solid var(--border);
 }
@@ -844,7 +1085,7 @@ code {
     outline: none;
     border-color: var(--brand);
     background: var(--surface);
-    box-shadow: 0 0 0 3px rgba(255, 95, 31, 0.16);
+    box-shadow: 0 0 0 3px rgba(216, 27, 36, 0.16);
 }
 
 .form-control:disabled,
@@ -895,25 +1136,51 @@ select.form-control option {
     margin-bottom: 18px;
 }
 
-.field-input-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.field-input-wrap .field-input {
-    padding-right: 48px;
-}
-
 .field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
     font-size: 0.82rem;
     font-weight: 500;
+    color: #ff9b9b;
+}
+
+/* The same chip as the notice icon, so field errors read as one family */
+.field-error::before {
+    content: "!";
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin-top: 1px;
+    border-radius: 5px;
+    background: rgba(255, 82, 82, 0.18);
     color: #ff8f8f;
+    font-size: 0.64rem;
+    font-weight: 800;
+    line-height: 1;
 }
 
 .field-hint {
     font-size: 0.82rem;
     color: var(--text-dim);
+}
+
+/* Every field owns one reserved lane for its message. The error appears and
+   clears inside it, so the card height never changes while the player types. */
+.field-error-slot {
+    min-height: 14px;
+    font-size: 0.7rem;
+    line-height: 1.15;
+}
+
+/* The consent field stacks its label and message, then sits beside the CAPTCHA
+   in one row so the finish bar stays short. */
+.consent-field {
+    flex: 1 1 320px;
+    min-width: 240px;
+    max-width: 520px;
 }
 
 /* Live username availability answer */
@@ -941,12 +1208,12 @@ select.form-control option {
 }
 
 .optional-tag {
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin-left: 6px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--brand);
+    margin-left: 4px;
 }
 
 input.has-error,
@@ -1048,26 +1315,6 @@ select.has-error,
     border-top: 1px solid var(--border-soft);
 }
 
-/* Alerts keep their own colours inside the auth panel */
-.auth-main .alert-card {
-    padding: 14px 18px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-}
-
-.auth-main .alert-card-success {
-    background: var(--success-soft);
-    border-color: rgba(46, 204, 113, 0.32);
-    color: #7ee2a8;
-}
-
-.auth-main .alert-card-error {
-    background: var(--danger-soft);
-    border-color: rgba(255, 82, 82, 0.35);
-    color: #ff9b9b;
-}
-
 .auth-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1101,6 +1348,584 @@ select.has-error,
     color: var(--text-dim) !important;
 }
 
+
+/* ============================================================
+   LOGIN STAGE - Arena mockup background & glass card  (auth/login.php)
+   ============================================================ */
+body.login-page-theme .site-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: transparent !important;
+    border-bottom: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    z-index: 20;
+}
+
+/* Auth pages keep the same crest in the public bar as the home page. */
+body.login-page-theme .site-header .logo-link {
+    display: inline-flex;
+}
+
+body.login-page-theme .site-header .site-nav {
+    margin-left: auto;
+    padding: 0 24px 0 0;
+}
+
+body.login-page-theme .site-header .site-nav a {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 7px 18px;
+    border-radius: 9999px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+body.login-page-theme .site-header .site-nav a:hover {
+    color: #ffffff;
+    background: rgba(229, 25, 38, 0.65);
+    border-color: rgba(255, 25, 38, 0.85);
+    box-shadow: 0 0 15px rgba(229, 25, 38, 0.5);
+}
+
+body.login-page-theme .site-footer {
+    display: block !important;
+    position: relative;
+    z-index: 1;
+}
+
+/* The court photo is blurred behind the whole page, header and footer
+   included, the same way the registration page does it. */
+body.login-page-theme::before {
+    content: "";
+    position: fixed;
+    inset: -30px;
+    z-index: 0;
+    background-image: url('an-empty-basketball-court-with-red-floor-photo.png');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    filter: blur(5px) brightness(0.85) saturate(1.05);
+    transform: scale(1.03);
+    pointer-events: none;
+}
+
+body.login-page-theme .login-stage {
+    background-color: transparent;
+    background-image: none;
+    position: relative;
+    z-index: 1;
+    /* The footer is shown now; let flex fill whatever the footer leaves. */
+    min-height: 0;
+}
+
+.login-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+    background-color: #050608;
+    background-image: url('an-empty-basketball-court-with-red-floor-photo.png');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+}
+
+/* Dynamic vibrant corner red & chrome swooshes overlay */
+.login-stage::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 480px;
+    height: 380px;
+    background: radial-gradient(ellipse at 15% 15%, rgba(255, 25, 40, 0.35) 0%, rgba(220, 10, 25, 0.15) 45%, transparent 75%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.login-stage::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 520px;
+    height: 440px;
+    background: radial-gradient(ellipse at 85% 85%, rgba(255, 25, 40, 0.3) 0%, rgba(200, 10, 25, 0.12) 50%, transparent 80%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* TRUE FROSTED GLASSMORPHISM CARD */
+.login-card {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 430px;
+    padding: 32px 36px 28px;
+    border-radius: 32px;
+    /* Ultra-translucent glass so background court & lights shine through */
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%),
+                rgba(14, 18, 26, 0.45);
+    border: 1.6px solid rgba(255, 255, 255, 0.38);
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.75),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.55),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+    -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+}
+
+/* Mockup Logo Header using exact cropped transparent emblem */
+.mockup-logo-link {
+    text-decoration: none;
+    display: block;
+    margin-bottom: 22px;
+    text-align: center;
+    transition: transform 0.2s ease;
+}
+
+.mockup-logo-link:hover {
+    transform: scale(1.03);
+}
+
+.mockup-logo-img {
+    display: block;
+    width: 210px;
+    max-width: 85%;
+    height: auto;
+    margin: 0 auto;
+    filter: drop-shadow(0 6px 16px rgba(229, 25, 38, 0.5));
+}
+
+.otp-heading {
+    margin: 12px 0 4px;
+    font-size: 1.35rem;
+    font-weight: 800;
+    text-align: center;
+    color: #fff;
+}
+
+.login-sub {
+    margin: 0 0 16px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.login-field {
+    margin-bottom: 12px;
+}
+
+.login-label {
+    display: block;
+    margin-bottom: 5px;
+    margin-left: 16px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+/* Capsule-shaped controls */
+.capsule-control {
+    position: relative;
+}
+
+.capsule-control .capsule-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 20px 0 48px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.42);
+    border: 1.2px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.94rem;
+    outline: none;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.capsule-control.has-toggle .capsule-input {
+    padding-right: 48px;
+}
+
+.capsule-control .capsule-input:focus {
+    border-color: #ff2032;
+    background: rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0 0 3px rgba(255, 32, 50, 0.35), inset 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.capsule-control .capsule-input::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+}
+
+.capsule-control .login-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    color: rgba(255, 255, 255, 0.8);
+    pointer-events: none;
+}
+
+.capsule-control .login-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.capsule-control .toggle-password {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.15s ease;
+}
+
+.capsule-control .toggle-password:hover {
+    color: #ffffff;
+}
+
+/* Captcha row with matching pill shape */
+.login-card .captcha-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+/* Forgot Password steps on the standard login card: the single security
+   question is shown in its own quiet panel, the question dropdown and the
+   strength meter match the capsule controls around them. */
+/* The question step uses the same small, evenly rounded pieces as the rest
+   of the reset card: one soft panel, a quiet label, the question itself. */
+.login-question {
+    margin: 0 0 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.login-question-label {
+    display: block;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+    margin-bottom: 3px;
+}
+
+.login-question p {
+    margin: 0;
+    color: #ffffff;
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.login-form-col select {
+    width: 100%;
+    height: 48px;
+    padding: 0 40px 0 20px;
+    border-radius: 9999px;
+    background-color: rgba(0, 0, 0, 0.42);
+    background-image: linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.7) 50%),
+                      linear-gradient(135deg, rgba(255, 255, 255, 0.7) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 18px) 50%;
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+    border: 1.2px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.94rem;
+    outline: none;
+    appearance: none;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.login-form-col select option {
+    color: #1a1a1a;
+    background: #ffffff;
+}
+
+.login-form-col .strength-meter {
+    margin: 6px 0 0 18px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.78rem;
+}
+.login-card .captcha-img {
+    height: 48px;
+    width: 160px;
+    border-radius: 9999px;
+    border: 1.2px solid rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.65);
+    object-fit: cover;
+}
+
+.capsule-refresh {
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 9999px;
+    border: 1.2px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.capsule-refresh:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Remember Me & Forgot Password row */
+.login-options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 6px 16px;
+    font-size: 0.84rem;
+}
+
+.remember-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.84rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.remember-checkbox {
+    accent-color: #ff1a2b;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.forgot-link {
+    color: #ff2032;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.84rem;
+    transition: color 0.15s ease, text-shadow 0.15s ease;
+}
+
+.forgot-link:hover {
+    color: #ff4d5d;
+    text-decoration: underline;
+    text-shadow: 0 0 10px rgba(255, 32, 50, 0.6);
+}
+
+/* Glowing Candy-Red Capsule Submit Button */
+.capsule-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 52px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #ff2a3b 0%, #e00617 50%, #ba000f 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.65),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+                0 10px 28px rgba(220, 0, 20, 0.65);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.capsule-btn .btn-arrow-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.capsule-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ff4050 0%, #f0081a 50%, #cc0011 100%);
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.75),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.4),
+                0 14px 36px rgba(230, 10, 30, 0.85);
+}
+
+.capsule-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* While the account is locked the card is printed dead: the fields, the eye
+   toggle and "New code" read as switched off instead of merely inert. */
+.capsule-control .capsule-input:disabled {
+    color: rgba(255, 255, 255, 0.55);
+    background: rgba(0, 0, 0, 0.3);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.capsule-control .toggle-password:disabled,
+.capsule-refresh:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.capsule-refresh:disabled:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+.remember-checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.remember-checkbox:disabled + .remember-text {
+    opacity: 0.55;
+}
+
+/* Divider & Footer */
+.login-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 18px 0 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: lowercase;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+}
+
+.login-foot {
+    margin: 14px 0 0;
+    text-align: center;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.login-foot a {
+    color: #ff2032;
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: 4px;
+    transition: color 0.15s ease;
+}
+
+.login-foot a:hover {
+    color: #ff4d5d;
+    text-decoration: underline;
+}
+
+.login-resend {
+    margin-top: 12px;
+    text-align: center;
+}
+
+.login-note {
+    margin: 12px 0 0;
+    font-size: 0.73rem;
+    line-height: 1.45;
+    color: var(--text-dim);
+    text-align: center;
+}
+
+.login-card .notice {
+    margin-bottom: 16px;
+    /* On the log-in card a message is a box, not a callout: with no coloured
+       rail down the left edge the rounded corners sit evenly on both sides. */
+    border-left: 0;
+    padding-left: 15px;
+    border-radius: var(--radius-sm);
+}
+
+/* Short screens: the same card with less air, still on one page */
+@media (max-height: 820px) {
+    .login-stage {
+        padding: 20px 16px;
+    }
+
+    .login-card {
+        padding: 22px 28px 20px;
+    }
+
+    .mockup-logo-link {
+        margin-bottom: 14px;
+    }
+
+    .mockup-logo-img {
+        width: 175px;
+    }
+
+    .login-field {
+        margin-bottom: 10px;
+    }
+
+    .capsule-control .capsule-input {
+        height: 44px;
+    }
+
+    .capsule-btn {
+        height: 46px;
+    }
+}
+
+/* Phones: the card keeps its own margin inside the photo */
+@media (max-width: 560px) {
+    .login-stage {
+        padding: 16px 12px;
+    }
+
+    .login-card {
+        padding: 24px 22px 20px;
+        border-radius: 24px;
+    }
+}
+
 /* Raw controls inside the auth panel (auth/*.php) */
 .auth-main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
 .auth-main select,
@@ -1127,7 +1952,7 @@ select.has-error,
     outline: none;
     border-color: var(--brand);
     background: var(--surface);
-    box-shadow: 0 0 0 3px rgba(255, 95, 31, 0.16);
+    box-shadow: 0 0 0 3px rgba(216, 27, 36, 0.16);
 }
 
 .auth-main select {
@@ -1220,6 +2045,92 @@ select.has-error,
     margin-bottom: 10px;
 }
 
+/* Forgot Password: the answer fields sit side by side so the question step,
+   including its messages, still fits on one screen. */
+.answer-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.answer-input {
+    position: relative;
+}
+
+.auth-main .answer-input input[type="password"] {
+    padding-right: 46px;
+}
+
+@media (max-width: 560px) {
+    .answer-pair {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+}
+
+/* The reset flow is a single short form; drop the outer air so it does not
+   scroll on a 720p-class screen. */
+.auth-shell-compact {
+    margin: 24px auto;
+}
+
+.auth-shell-compact .auth-main {
+    padding: 30px 44px;
+}
+
+.auth-shell-compact .auth-heading {
+    font-size: 1.65rem;
+}
+
+.auth-shell-compact .form-subtitle {
+    margin-bottom: 16px;
+}
+
+.auth-shell-compact .auth-main form > button[type="submit"] {
+    margin-top: 12px;
+}
+
+.auth-shell-compact .form-note {
+    margin-top: 12px;
+}
+
+@media (max-height: 760px) {
+    .auth-shell-compact {
+        margin: 14px auto;
+    }
+
+    .auth-shell-compact .auth-main {
+        padding: 22px 40px;
+    }
+
+    .auth-shell-compact .form-subtitle {
+        margin-bottom: 12px;
+    }
+}
+
+/* Shorter footer on the reset flow only: the default 72px gap plus 28px
+   padding is what pushed this page into a scrollbar. */
+body.auth-compact-page .site-footer {
+    margin-top: 20px;
+}
+
+body.auth-compact-page .footer-inner {
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+@media (max-height: 760px) {
+    body.auth-compact-page .site-footer {
+        margin-top: 10px;
+    }
+
+    body.auth-compact-page .footer-inner {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+}
+
 .check-row {
     display: flex;
     align-items: flex-start;
@@ -1287,40 +2198,59 @@ select.has-error,
     font-size: 0.82rem;
 }
 
-/* "Please complete your registration" popup - shown when Register is pressed
-   with an unfinished tab. Fixed, so it never moves the page. */
+/* "Please complete your registration" dialog - shown when Register is pressed
+   with an unfinished tab. Fixed, so it never moves the page, and above the
+   100 z-index header, because a modal covers the chrome too. */
 .form-popup {
     position: fixed;
     inset: 0;
-    z-index: 95;
+    z-index: 200;
     display: grid;
     place-items: center;
     padding: 24px;
-    background: rgba(6, 9, 13, 0.55);
+    background: rgba(4, 6, 10, 0.72);
 }
 
 .form-popup[hidden] {
     display: none;
 }
 
+/* An opaque surface on purpose: the tint alone let the form read through the
+   panel, so the message looked as if it were written across the fields behind
+   it. The dialog is a card, not a wash. */
 .form-popup-box {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    max-width: min(92vw, 460px);
-    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 12px 14px;
+    width: min(92vw, 420px);
+    padding: 22px 24px 18px;
     font-size: 0.95rem;
+    line-height: 1.5;
     color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--danger);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    background: var(--surface-2);
+    border: 1px solid rgba(255, 82, 82, 0.34);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.62);
 }
 
+.form-popup-box .notice-icon {
+    background: rgba(255, 82, 82, 0.16);
+    color: #ff8f8f;
+}
+
+/* Second column of the first row: the sentence never runs under the chip */
+.form-popup-text {
+    min-width: 0;
+    margin: 0;
+    padding-top: 2px;
+}
+
+/* Second row of the second column: the action sits under the sentence, not
+   beside it. Size and colour stay with the page's own button rule. */
 .form-popup-box .btn {
-    padding: 8px 16px;
-    font-size: 0.82rem;
+    grid-column: 2;
+    justify-self: start;
 }
 
 .toggle-password {
@@ -1357,35 +2287,12 @@ select.has-error,
     background: none;
     padding: 0;
     color: var(--brand-hover);
-    font-size: 0.88rem;
+    font-size: 0.8rem;
     font-weight: 600;
 }
 
 .resend-link:hover {
     text-decoration: underline;
-}
-
-.form-links {
-    margin-top: 14px;
-    font-size: 0.88rem;
-}
-
-.form-links a {
-    color: var(--brand-hover);
-    font-weight: 600;
-}
-
-.form-footer {
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border-soft);
-    font-size: 0.88rem;
-    color: var(--text-muted);
-}
-
-.form-footer a {
-    color: var(--brand-hover);
-    font-weight: 600;
 }
 
 
@@ -1521,7 +2428,7 @@ select.has-error,
     margin-left: auto;
 }
 
-.register-card .alert-card {
+.register-card .notice {
     margin: 0 36px 22px;
 }
 
@@ -1570,7 +2477,7 @@ select.has-error,
         padding: 24px 22px 26px;
     }
 
-    .register-card .alert-card {
+    .register-card .notice {
         margin: 0 22px 22px;
     }
 
@@ -1615,16 +2522,6 @@ body.page-fit .site-footer {
 body.page-fit .header-inner {
     padding-top: 10px;
     padding-bottom: 10px;
-}
-
-body.page-fit .system-strip {
-    min-height: 24px;
-    padding: 3px 24px;
-}
-
-body.page-fit .system-strip-name {
-    font-size: 0.64rem;
-    letter-spacing: 0.18em;
 }
 
 body.page-fit .site-footer {
@@ -1715,7 +2612,7 @@ body.page-fit .tab-nav {
     padding-top: 16px;
 }
 
-body.page-fit .register-card .alert-card {
+body.page-fit .register-card .notice {
     flex-shrink: 0;
 }
 
@@ -1810,16 +2707,6 @@ body.page-fit .register-card .alert-card {
    whole card (CAPTCHA message included) and the footer still share one
    screen. Nothing is hidden, only the empty space between blocks shrinks. */
 @media (max-height: 740px) {
-    body.page-fit .system-strip {
-        min-height: 20px;
-        padding: 2px 24px;
-    }
-
-    body.page-fit .system-strip-name {
-        font-size: 0.58rem;
-        letter-spacing: 0.14em;
-    }
-
     body.page-fit .header-inner {
         padding-top: 7px;
         padding-bottom: 7px;
@@ -1909,9 +2796,11 @@ body.page-fit .register-card .alert-card {
 
 /* ------------------------------------------------------------
    Steady height (body.page-fit, register page)
-   An error message must not add a single pixel: it lives in the row
-   gap between two fields, and both tabs share one grid cell, so
-   neither an error nor a tab switch ever moves the page.
+   These rules used to lift every message out of the flow, so the card never
+   grew by a pixel - and with three tabs, one line of gap it was. With two
+   tabs there is room, and a message floating over the next row's label reads
+   as a broken page, so the message sits in its own field again: only a row
+   that is actually wrong gets taller.
    ------------------------------------------------------------ */
 @media (min-width: 641px) {
     body.page-fit .tab-panel .form-grid {
@@ -1923,13 +2812,8 @@ body.page-fit .register-card .alert-card {
     }
 
     body.page-fit .register-form .field-error {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        margin-top: 2px;
         font-size: 0.7rem;
         line-height: 1.15;
-        white-space: nowrap;
         pointer-events: none;
     }
 
@@ -1969,15 +2853,25 @@ body.page-fit .register-card .alert-card {
    sixteen fields, less empty space around them.
    ------------------------------------------------------------ */
 @media (max-height: 800px) and (min-width: 641px) {
-    /* The card needs the height the frame around it was using */
-    body.page-fit-register .system-strip,
+    /* The footer stays visible; the card gives back the space instead. */
     body.page-fit-register .site-footer {
-        display: none;
+        display: block;
+    }
+
+    body.page-fit-register .footer-inner {
+        padding-top: 4px;
+        padding-bottom: 4px;
     }
 
     body.page-fit-register .register-shell {
-        padding-top: 8px;
-        padding-bottom: 8px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    /* Trim the card's own frame so the footer still fits a 720p-class screen */
+    body.page-fit-register .register-card {
+        padding-top: 24px;
+        padding-bottom: 20px;
     }
 
     body.page-fit .register-card .register-head {
@@ -2003,11 +2897,11 @@ body.page-fit .register-card .alert-card {
     }
 
     body.page-fit .tab-panels {
-        padding: 6px 36px 6px;
+        padding: 4px 36px 4px;
     }
 
     body.page-fit .tab-panel .form-grid {
-        row-gap: 14px;
+        row-gap: 12px;
     }
 
     body.page-fit .tab-panel .form-group {
@@ -2074,18 +2968,6 @@ body.page-fit .auth-main .form-footer {
 /* Tight screens: compress the panel so the fields still fit on one page,
    alerts included - a failed log-in must not push the links out of view */
 @media (max-height: 820px) {
-    body.page-fit .auth-main {
-        padding: 16px 36px;
-    }
-
-    body.page-fit .auth-heading {
-        font-size: 1.4rem;
-    }
-
-    body.page-fit .form-subtitle {
-        margin-bottom: 10px;
-    }
-
     body.page-fit .auth-main .field {
         gap: 6px;
         margin-bottom: 9px;
@@ -2416,7 +3298,7 @@ body.page-fit .auth-main .form-footer {
 .filter-row select:focus {
     outline: none;
     border-color: var(--brand);
-    box-shadow: 0 0 0 3px rgba(255, 95, 31, 0.16);
+    box-shadow: 0 0 0 3px rgba(216, 27, 36, 0.16);
 }
 
 .filter-actions {
@@ -2463,6 +3345,61 @@ body.page-fit .auth-main .form-footer {
    RESPONSIVE — all pages
    ============================================================ */
 @media (max-width: 900px) {
+    /* The rail turns into a strip of pills above the content. */
+    .app-body {
+        padding-left: 0;
+    }
+
+    .app-main {
+        padding: 18px 18px 36px;
+    }
+
+    .app-sidebar {
+        position: static;
+        width: auto;
+        bottom: auto;
+        padding: 8px 12px;
+        overflow: visible;
+        border-right: none;
+        border-bottom: 1px solid var(--chrome-line);
+    }
+
+    /* The art would push the first screen of content below the fold. */
+    .app-sidebar .sidebar-player-art {
+        display: none;
+    }
+
+    body.app-shell .site-footer {
+        margin-left: 0;
+    }
+
+    .sidebar-panel {
+        padding: 0;
+    }
+
+    .sidebar-label {
+        display: none;
+    }
+
+    .sidebar-group + .sidebar-group {
+        margin: 8px 0 0;
+        padding: 8px 0 0;
+        border-top: 1px solid var(--border-soft);
+    }
+
+    /* Both classes match the rail markup, so these beat the column default. */
+    .sidebar-nav.mockup-sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0;
+    }
+
+    .mockup-sidebar-link {
+        padding: 8px 12px;
+        white-space: nowrap;
+    }
+
     .auth-shell {
         grid-template-columns: 1fr;
         margin: 32px auto;
@@ -2537,4 +3474,3339 @@ body.page-fit .auth-main .form-footer {
     .data-table tbody td {
         padding: 12px 14px;
     }
+}
+
+/* ============================================================
+   FLOATING NAVBAR & PILLS  (Mockup dd40824f / d7d953de)
+   ============================================================ */
+.brand-hd-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.header-hd-logo {
+    height: 64px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 16px rgba(229, 25, 38, 0.45));
+    transition: transform 0.2s ease;
+}
+
+.brand-hd-link:hover .header-hd-logo {
+    transform: scale(1.03);
+}
+
+.nav-center-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    background: rgba(14, 18, 26, 0.75);
+    border: 1.2px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.nav-pill-link {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 7px 18px;
+    border-radius: 9999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+}
+
+.nav-pill-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.nav-pill-link.is-active {
+    background: linear-gradient(180deg, #ff1a28 0%, #bd0512 100%);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(229, 25, 38, 0.45);
+}
+
+.nav-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 22px;
+    border-radius: 9999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.nav-pill-ghost {
+    background: rgba(10, 14, 22, 0.55);
+    border: 1.2px solid rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    backdrop-filter: blur(10px);
+}
+
+.nav-pill-ghost:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.nav-pill-red {
+    background: linear-gradient(180deg, #ff1a28 0%, #b80512 100%);
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(229, 25, 38, 0.45);
+}
+
+.nav-pill-red:hover {
+    background: linear-gradient(180deg, #ff3340 0%, #d10715 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(229, 25, 38, 0.6);
+    transform: translateY(-1px);
+}
+
+.nav-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 16px 4px 6px;
+    background: rgba(16, 20, 28, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.user-avatar-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff1a28, #bd0512);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+
+/* ============================================================
+   HOMEPAGE THEME  (Mockup dd40824f)
+   ============================================================ */
+body.home-page-theme {
+    background-color: #07090e;
+    background-image: none;
+}
+
+body.home-page-theme .site-header.home-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+    /* Over the hero the bar is a scrim, so the crest stays legible on the art. */
+    background: linear-gradient(to bottom, rgba(5, 7, 10, 0.92) 0%, rgba(5, 7, 10, 0.5) 60%, rgba(5, 7, 10, 0) 100%) !important;
+    border-bottom: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding-top: 14px;
+}
+
+.home-hero-stage {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 110px 0 100px;
+    background-color: #050608;
+    background-image: url('bkb_glass_arena_bg.jpg');
+    background-size: cover;
+    background-position: center right;
+    background-repeat: no-repeat;
+    overflow: hidden;
+}
+
+/* Dynamic Red/Chrome Swoosh Highlights */
+.home-hero-stage::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 520px;
+    height: 420px;
+    background: radial-gradient(ellipse at 15% 15%, rgba(255, 25, 40, 0.35) 0%, rgba(220, 10, 25, 0.15) 45%, transparent 75%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.home-hero-stage::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 600px;
+    height: 500px;
+    background: radial-gradient(ellipse at 85% 85%, rgba(255, 25, 40, 0.32) 0%, rgba(200, 10, 25, 0.12) 50%, transparent 80%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.home-hero-container {
+    position: relative;
+    z-index: 10;
+}
+
+.home-hero-content {
+    max-width: 620px;
+}
+
+.hero-brand-title {
+    margin: 0;
+    line-height: 0.96;
+}
+
+.hero-brand-line1 {
+    display: block;
+    font-size: clamp(2.8rem, 6vw, 4.6rem);
+    font-weight: 900;
+    font-style: italic;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+}
+
+.hero-brand-line1 .text-brand-red {
+    color: #ff2233;
+    text-shadow: 0 0 28px rgba(255, 34, 51, 0.65), 0 4px 18px rgba(0, 0, 0, 0.7);
+}
+
+.hero-brand-line2 {
+    display: block;
+    font-size: clamp(1.4rem, 2.9vw, 2.3rem);
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.32em;
+    margin-top: 8px;
+    padding-bottom: 12px;
+    border-bottom: 3.5px solid #ff2233;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.7);
+}
+
+.hero-tagline-bar {
+    margin: 20px 0 12px;
+}
+
+.hero-slogan {
+    font-size: 1.25rem;
+    font-style: italic;
+    font-weight: 500;
+    color: #edf1f6;
+    letter-spacing: 0.02em;
+}
+
+.hero-subtext {
+    font-size: 1.08rem;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 32px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.hero-action-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.btn-hero-candy {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 38px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #ff1a28 0%, #b80512 100%);
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 8px 28px rgba(229, 25, 38, 0.55), inset 0 1px 1.5px rgba(255, 255, 255, 0.6);
+    transition: all 0.22s ease;
+}
+
+.btn-hero-candy:hover {
+    background: linear-gradient(180deg, #ff3340 0%, #ce0816 100%);
+    box-shadow: 0 12px 36px rgba(229, 25, 38, 0.75), inset 0 1px 1.5px rgba(255, 255, 255, 0.7);
+    transform: translateY(-2px);
+    color: #ffffff;
+}
+
+.btn-hero-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 30px;
+    border-radius: 9999px;
+    background: rgba(12, 16, 24, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-hero-ghost:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* Floating Bottom Feature Capsule Pill (Mockup dd40824f) */
+.home-bottom-pill-wrap {
+    position: absolute;
+    bottom: 28px;
+    left: 24px;
+    z-index: 20;
+}
+
+.home-bottom-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 28px;
+    border-radius: 9999px;
+    background: rgba(12, 16, 24, 0.75);
+    border: 1.2px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.pill-feature-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #ffffff;
+}
+
+.pill-feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ff2233;
+    filter: drop-shadow(0 0 6px rgba(255, 34, 51, 0.6));
+}
+
+.pill-feature-text {
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+}
+
+.pill-feature-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* ============================================================
+   REGISTRATION GLASSMORPHISM THEME  (auth/register.php)
+   ============================================================ */
+body.register-page-theme {
+    background-color: #050608;
+    background-image: none;
+    min-height: 100vh;
+}
+
+/* The arena photo is blurred behind everything; the card and the header sit
+   above it, so the form stays crisp. */
+body.register-page-theme::before {
+    content: "";
+    position: fixed;
+    inset: -30px;
+    z-index: 0;
+    background-image: url('an-empty-basketball-court-with-red-floor-photo.png');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    filter: blur(5px) brightness(0.82) saturate(1.05);
+    transform: scale(1.03);
+    pointer-events: none;
+}
+
+body.register-page-theme .register-shell,
+body.register-page-theme .site-footer {
+    position: relative;
+    z-index: 1;
+}
+
+/* Frosted bar across the top instead of a hard black strip. */
+body.register-page-theme .site-header {
+    position: fixed !important;
+    background: rgba(7, 9, 13, 0.38) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+}
+
+/* The same frosted public header on the home page and the log-in page. */
+body.login-page-theme .site-header {
+    position: fixed !important;
+    background: rgba(7, 9, 13, 0.38) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    z-index: 100;
+}
+
+body.login-page-theme .site-header .site-nav {
+    padding: 0 !important;
+}
+
+body.home-page-theme .site-header.home-header {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    background: rgba(7, 9, 13, 0.38) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    padding-top: 0 !important;
+}
+
+/* The log-in bar is fixed, so the stage has to reserve its height by hand:
+   on a normal laptop screen the tall glass card was centred up under the bar,
+   hiding its top edge and the alert above the username field. */
+body.login-page-theme .header-inner {
+    min-height: 72px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+body.login-page-theme .site-header .header-hd-logo {
+    height: 54px;
+}
+
+/* 72px bar + a small gap, and the card sits a touch lower so the whole box
+   is in view. "safe center" keeps it below the bar even when it is taller
+   than the space left, instead of centring it into the header. */
+body.page-fit.login-page-theme .login-stage {
+    align-items: safe center;
+    min-height: min-content;
+    padding: 88px 20px 24px;
+}
+
+body.register-page-theme .register-shell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    min-height: 100vh;
+}
+
+/* With the footer shown the shell takes only what the footer leaves, so the
+   page still fills the screen without pushing the footer below the fold. */
+body.page-fit.register-page-theme .register-shell {
+    min-height: 0;
+    flex: 1;
+}
+
+body.register-page-theme .register-card {
+    width: 100%;
+    max-width: 860px;
+    padding: 34px 40px 30px;
+    border-radius: 32px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%),
+                rgba(12, 16, 24, 0.68);
+    border: 1.6px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.45),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+    -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.05);
+    color: #ffffff;
+}
+
+body.register-page-theme .register-card.register-card-compact {
+    max-width: 480px;
+}
+
+body.register-page-theme .register-head {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+body.register-page-theme .register-head .auth-heading {
+    color: #ffffff;
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+body.register-page-theme .register-head .form-subtitle {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.85rem;
+}
+
+body.register-page-theme .tab-bar {
+    display: flex;
+    gap: 8px;
+    padding: 5px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1.2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 9999px;
+    margin-bottom: 24px;
+}
+
+body.register-page-theme .tab-link {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 9999px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+body.register-page-theme .tab-link.is-active {
+    background: linear-gradient(180deg, #ff1a28 0%, #b80512 100%);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(229, 25, 38, 0.5);
+}
+
+body.register-page-theme .tab-step {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+
+body.register-page-theme .form-group label {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: block;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+body.register-page-theme .form-group input::placeholder,
+body.register-page-theme .form-group select::placeholder {
+    /* Quiet and smaller than the typed text, so the hint never competes
+       with what the player is actually writing. */
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.74rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-shadow: none;
+}
+
+/* Show / hide password (eye) on the register form. The pill inputs here are
+   shaped by the rules above, so the wrap only adds room for the eye button. */
+.password-wrap {
+    position: relative;
+}
+
+body.register-page-theme .password-wrap input[type="password"],
+body.register-page-theme .password-wrap input[type="text"] {
+    padding-right: 33px !important;
+}
+
+body.register-page-theme .password-wrap .toggle-password {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s ease;
+}
+
+body.register-page-theme .password-wrap .toggle-password svg {
+    width: 14px;
+    height: 14px;
+}
+
+body.register-page-theme .password-wrap .toggle-password:hover {
+    color: #ffffff;
+}
+
+body.register-page-theme .form-group input[type="text"],
+body.register-page-theme .form-group input[type="password"],
+body.register-page-theme .form-group input[type="email"],
+body.register-page-theme .form-group input[type="date"],
+body.register-page-theme .form-group select {
+    width: 100%;
+    height: 42px;
+    padding: 0 15px;
+    /* Boxes, not pills: one small radius everywhere on the card. */
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1.2px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.92rem;
+    outline: none;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+body.register-page-theme .form-group input:focus,
+body.register-page-theme .form-group select:focus {
+    border-color: #ff2233;
+    background: rgba(0, 0, 0, 0.65);
+    box-shadow: 0 0 0 3px rgba(229, 25, 38, 0.35);
+}
+
+body.register-page-theme .tab-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+body.register-page-theme .btn {
+    border-radius: 9999px;
+    padding: 12px 30px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    background: linear-gradient(180deg, #ff1a28 0%, #b80512 100%);
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(229, 25, 38, 0.5);
+    transition: all 0.2s ease;
+}
+
+body.register-page-theme .btn:hover {
+    background: linear-gradient(180deg, #ff3340 0%, #cf0816 100%);
+    box-shadow: 0 8px 26px rgba(229, 25, 38, 0.7);
+    transform: translateY(-1px);
+}
+
+body.register-page-theme .btn-secondary {
+    background: rgba(0, 0, 0, 0.45) !important;
+    border: 1.2px solid rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+body.register-page-theme .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+body.register-page-theme .form-note {
+    color: rgba(255, 255, 255, 0.75);
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* ============================================================
+   USER & ADMIN DASHBOARDS THEME  (Mockup d7d953de)
+   ============================================================ */
+body.dashboard-page-theme {
+    background-color: #07090e;
+    background-image: url('bkb_master_clean_bg.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+/* The rail supplies its own black surface; only the links need paint. */
+.mockup-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 0 0;
+}
+
+.mockup-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.mockup-sidebar-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.mockup-sidebar-link.is-active {
+    background: linear-gradient(90deg, #ff1a28 0%, #c40a17 100%);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(229, 25, 38, 0.45);
+}
+
+.mockup-sidebar-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Player Dunking Silhouette art at bottom of sidebar */
+.sidebar-player-art {
+    margin-top: auto;
+    padding: 18px 0 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    pointer-events: none;
+}
+
+.sidebar-silhouette-img {
+    width: 140px;
+    max-width: 90%;
+    height: auto;
+    filter: drop-shadow(0 4px 15px rgba(229, 25, 38, 0.35));
+}
+
+/* White/Light Dashboard Canvas */
+.mockup-main-canvas {
+    padding: 28px 36px 48px;
+    flex: 1;
+}
+
+.mockup-dash-card {
+    background: #ffffff;
+    border-radius: 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    padding: 34px 38px;
+    color: #1e2530;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Subtle basketball court lines watermark on top-right of canvas */
+.mockup-dash-card::before {
+    content: "";
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(229, 25, 38, 0.04) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.mockup-dash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.mockup-dash-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #111827;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.mockup-dash-subtitle {
+    font-size: 0.94rem;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+/* 3 Stat Cards in a row */
+.mockup-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.mockup-stat-card {
+    background: #ffffff;
+    border: 1.5px solid #edf0f5;
+    border-radius: 20px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mockup-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+}
+
+.mockup-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mockup-stat-icon.red-icon {
+    background: #ffe8ea;
+    color: #ff1a28;
+}
+
+.mockup-stat-icon.green-icon {
+    background: #e6f9ed;
+    color: #28a745;
+}
+
+.mockup-stat-num {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.1;
+}
+
+.mockup-stat-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+/* 2-Column Split: Main vs Side Quick Actions */
+.mockup-split-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 28px;
+    margin-bottom: 36px;
+}
+
+.mockup-section-heading {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 16px;
+}
+
+/* User Upcoming Card */
+.mockup-upcoming-card {
+    background: #fbfcfd;
+    border: 1.5px solid #edf0f5;
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+}
+
+.upcoming-thumb-wrap {
+    width: 140px;
+    height: 95px;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.upcoming-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 6px 4px;
+}
+
+.upcoming-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.upcoming-court-name {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: #111827;
+    margin: 0;
+}
+
+.upcoming-datetime {
+    font-size: 0.88rem;
+    color: #6b7280;
+    margin: 6px 0 12px;
+}
+
+.btn-mockup-pill-red {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 20px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #ff1a28 0%, #b80512 100%);
+    color: #ffffff !important;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(229, 25, 38, 0.38);
+    transition: all 0.18s ease;
+}
+
+.btn-mockup-pill-red:hover {
+    background: linear-gradient(180deg, #ff3340 0%, #cf0816 100%);
+    box-shadow: 0 6px 18px rgba(229, 25, 38, 0.55);
+    transform: translateY(-1px);
+}
+
+/* Admin Recent Bookings Table */
+.mockup-table-container {
+    background: #ffffff;
+    border: 1.5px solid #edf0f5;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.mockup-recent-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.mockup-recent-table th {
+    background: #fbfcfd;
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 12px 18px;
+    border-bottom: 1.5px solid #edf0f5;
+}
+
+.mockup-recent-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #374151;
+}
+
+.mockup-recent-table tr:last-child td {
+    border-bottom: none;
+}
+
+.mockup-table-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 18px;
+    background: #fbfcfd;
+    border-top: 1px solid #edf0f5;
+}
+
+/* Status Badges */
+.mockup-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.badge-confirmed {
+    background: #e6f9ed;
+    color: #28a745;
+}
+
+.badge-pending {
+    background: #fff8e6;
+    color: #d97706;
+}
+
+.badge-cancelled {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+/* Quick Actions Column */
+.mockup-actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.btn-action-candy-red {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #ff1a28 0%, #b80512 100%);
+    color: #ffffff !important;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(229, 25, 38, 0.45);
+    transition: all 0.2s ease;
+}
+
+.btn-action-candy-red:hover {
+    background: linear-gradient(180deg, #ff3340 0%, #cf0816 100%);
+    box-shadow: 0 8px 26px rgba(229, 25, 38, 0.65);
+    transform: translateY(-2px);
+}
+
+.btn-action-pill-white {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1.5px solid #e5e7eb;
+    color: #1f2937 !important;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+}
+
+.btn-action-pill-white:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Details Section inside User Dashboard */
+.mockup-details-section {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1.5px solid #edf0f5;
+}
+
+.mockup-details-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.mockup-details-table td {
+    padding: 12px 18px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #374151;
+    font-size: 0.92rem;
+}
+
+.mockup-details-table td:first-child {
+    width: 200px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.mockup-details-expander {
+    cursor: pointer;
+}
+
+.mockup-footer-hint {
+    color: #6b7280;
+    font-size: 0.88rem;
+    margin-top: 16px;
+}
+
+/* Security Monitoring Suite styling inside Canvas */
+.mockup-security-suite {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1.5px solid #edf0f5;
+}
+
+.mockup-suite-head {
+    margin-bottom: 24px;
+}
+
+/* Responsive Dashboard adjustments */
+@media (max-width: 980px) {
+    .mockup-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mockup-split-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mockup-dash-card {
+        padding: 24px 20px;
+    }
+
+    .mockup-main-canvas {
+        padding: 16px;
+    }
+}
+
+/* ============================================================
+   LANDSCAPE LOGIN CARD THEME  (auth/login.php)
+   ============================================================ */
+.login-card-landscape {
+    max-width: 840px !important;
+    width: 92vw;
+    padding: 32px 38px 28px !important;
+}
+
+.login-landscape-inner {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 36px;
+    align-items: center;
+}
+
+.login-brand-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-right: 1.2px solid rgba(255, 255, 255, 0.16);
+    padding-right: 32px;
+}
+
+.login-brand-col .mockup-logo-link {
+    margin-bottom: 16px;
+}
+
+.login-brand-col .mockup-logo-img {
+    width: 220px;
+    max-width: 100%;
+}
+
+.login-brand-tagline {
+    margin: 10px 0 18px;
+}
+
+.login-brand-quote {
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-style: italic;
+    color: #ffffff;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.login-brand-desc {
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.5;
+}
+
+.login-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.badge-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff2233;
+    box-shadow: 0 0 10px #ff2233;
+}
+
+.login-form-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Forgot password: the standard single-column card, heading, the field and
+   one action, so the reset path looks like the familiar shape instead of a
+   second product. */
+.forgot-card {
+    max-width: 412px;
+    padding: 26px 30px 20px;
+}
+
+/* The reset card is a single column, so the whole screen has to hold it:
+   less air above the card, a tighter stage, and the footer still in view.
+   No page scrollbar at any of the four steps. */
+body.forgot-page-theme .login-stage {
+    align-items: safe center;
+    padding: 74px 20px 14px;
+}
+
+body.forgot-page-theme .forgot-card .login-sub {
+    margin: 0 0 12px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+body.forgot-page-theme .forgot-card .login-note {
+    margin: 10px 0 0;
+    font-size: 0.74rem;
+    line-height: 1.42;
+    color: rgba(255, 255, 255, 0.64);
+}
+
+body.forgot-page-theme .forgot-card .login-field {
+    margin-bottom: 10px;
+}
+
+body.forgot-page-theme .forgot-card .notice {
+    margin-bottom: 10px;
+}
+
+body.forgot-page-theme .forgot-card .login-foot {
+    margin: 12px 0 0;
+}
+
+/* Waiting to resend is a muted line, not a dim red that disappears on the
+   glass; the ready state keeps the brand colour. */
+body.forgot-page-theme .forgot-card .resend-link:disabled {
+    color: rgba(255, 255, 255, 0.55);
+    cursor: default;
+}
+
+body.forgot-page-theme .forgot-card .captcha-refresh:disabled {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+
+@media (max-width: 768px) {
+    .login-card-landscape {
+        max-width: 440px !important;
+        padding: 28px 24px !important;
+    }
+
+    .login-landscape-inner {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .login-brand-col {
+        border-right: none;
+        padding-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        padding-bottom: 18px;
+    }
+}
+
+/* ============================================================
+   NO-SCROLL LANDSCAPE REGISTRATION THEME  (auth/register.php)
+   ============================================================ */
+body.register-page-theme .register-shell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    /* The bar is absolute on this theme, so reserve its 88px by hand: the
+       card must never slide under it, however short the window is. */
+    padding: 96px 28px 18px;
+    box-sizing: border-box;
+}
+
+body.register-page-theme .register-card.register-card-landscape {
+    max-width: 1320px;
+    width: 100%;
+    padding: 22px 38px 20px !important;
+    margin: auto;
+    border-radius: 26px;
+    /* Sized by its own content: page-fit would otherwise stretch it to the
+       full viewport and leave a hole under the Continue button. It may not
+       shrink either - a card shorter than its fields spills the log-in note
+       out of its own border - so the page scrolls instead. */
+    flex: 0 0 auto;
+}
+
+/* Split card: the form on the left, the changing-image banner on the right.
+   The banner takes a bigger slice than it used to, so the form column is a
+   little narrower; the fields drop a size to keep the rows tidy. */
+body.register-page-theme .register-card.register-card-landscape.register-card-split {
+    max-width: 1500px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 32%);
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+.register-panel {
+    min-width: 0;
+    padding: 22px 30px 18px;
+    order: 1;
+}
+
+.register-banner {
+    position: relative;
+    min-height: 100%;
+    overflow: hidden;
+    background: #080a0e;
+    order: 2;
+}
+
+.register-banner-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 1.4s ease;
+}
+
+.register-banner-slide.is-active {
+    opacity: 1;
+}
+
+.register-banner-slide.slide-arena-hero {
+    background-image: url('banner.jpg');
+}
+
+.register-banner-slide.slide-arena-clean {
+    background-image: url('banner1.jpg');
+}
+
+.register-banner-slide.slide-arena-bg {
+    background-image: url('banner2.jpg');
+}
+
+.register-banner-shade {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(5, 6, 8, 0.05) 0%, rgba(5, 6, 8, 0.35) 55%, rgba(5, 6, 8, 0.92) 100%),
+        linear-gradient(90deg, rgba(216, 27, 36, 0.16), transparent 55%);
+}
+
+.register-banner-copy {
+    position: absolute;
+    z-index: 2;
+    left: 26px;
+    right: 26px;
+    bottom: 26px;
+}
+
+.register-banner-copy strong {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+}
+
+.register-banner-copy span {
+    display: block;
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.68);
+}
+
+.register-banner-dots {
+    display: flex;
+    gap: 7px;
+    margin-top: 16px;
+}
+
+.register-banner-dots button {
+    width: 22px;
+    height: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.28);
+    cursor: pointer;
+    transition: background 0.25s ease, width 0.25s ease;
+}
+
+.register-banner-dots button.is-active {
+    width: 34px;
+    background: var(--brand);
+}
+
+@media (max-width: 1100px) {
+    body.register-page-theme .register-card.register-card-landscape.register-card-split {
+        grid-template-columns: 1fr;
+    }
+
+    .register-banner {
+        display: none;
+    }
+}
+
+.register-card-landscape .tab-panels {
+    display: block !important;
+    padding: 0 !important;
+}
+
+.register-card-landscape .tab-panel[hidden] {
+    display: none !important;
+}
+
+.register-card-landscape .tab-panel:not([hidden]) {
+    display: block !important;
+}
+
+.register-landscape-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.register-top-logo {
+    margin-bottom: 0 !important;
+    flex-shrink: 0;
+}
+
+.register-top-logo .mockup-logo-img {
+    height: 48px;
+    width: auto;
+    max-width: 180px;
+}
+
+.register-header-text .auth-heading {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.register-header-text .form-subtitle {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.72);
+    margin: 2px 0 0;
+}
+
+/* Feature Tabs Bar in Landscape */
+.tab-bar-landscape {
+    display: flex;
+    gap: 8px;
+    padding: 4px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1.2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 9999px;
+    margin-bottom: 12px !important;
+}
+
+/* The page-fit tier sets 8px on every tab link; these two steps can be tighter. */
+body.register-page-theme .tab-bar-landscape .tab-link {
+    flex: 1;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+}
+
+/* 4-Column Grid for Personal Profile and Address */
+.form-grid-landscape,
+.form-grid-4col {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px 12px;
+}
+
+.form-grid-landscape .span-2,
+.form-grid-4col .span-2 {
+    grid-column: span 2;
+}
+
+/* A cell that has to open a new line. Pinning it to column 1 pushes it into
+   the next row at every column count (four, the five used in a short window,
+   two on a phone) without spending a row on an empty spacer: the ID Number,
+   the four name fields, the birthdate row and the address block each start
+   their own line. */
+.form-grid-landscape .row-start,
+.form-grid-4col .row-start {
+    grid-column-start: 1;
+}
+
+/* Content-sized, not stretched to the row: a cell that carries an error grows
+   downwards instead of letting the message spill onto the next label. */
+.form-grid-landscape .form-group,
+.form-grid-4col .form-group {
+    align-self: start;
+    gap: 6px;
+    margin-bottom: 0;
+}
+
+.form-grid-landscape .form-group label,
+.form-grid-4col .form-group label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-bottom: 0;
+    color: rgba(255, 255, 255, 0.88);
+    /* One label line per cell keeps every input in a row on the same baseline. */
+    white-space: nowrap;
+}
+
+.form-grid-landscape .form-group input,
+.form-grid-landscape .form-group select,
+.form-grid-4col .form-group input,
+.form-grid-4col .form-group select {
+    height: 36px !important;
+    padding: 0 11px !important;
+    font-size: 0.82rem !important;
+}
+
+/* The message sits under its own control at label size, so a row grows by one
+   short line at most when that field is wrong. */
+.form-grid-landscape .field-error,
+.form-grid-4col .field-error {
+    gap: 5px;
+    font-size: 0.7rem;
+    line-height: 1.15;
+}
+
+.form-grid-landscape .field-error::before,
+.form-grid-4col .field-error::before {
+    width: 13px;
+    height: 13px;
+    font-size: 0.58rem;
+    margin-top: 0;
+}
+
+/* Personal details stack: the ID row, the name row, the birthdate/age row and
+   the address block, each starting on its own line. */
+.personal-form-stack {
+    display: grid;
+    gap: 10px;
+}
+
+/* A wide card packs the details fields five across, so the tab stays short
+   enough that the page never needs a scrollbar on a desktop screen. */
+@media (min-width: 1250px) {
+    .personal-form-stack .form-grid-4col {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+.extension-wrap {
+    display: flex;
+    gap: 8px;
+}
+
+.extension-wrap select {
+    flex: 1;
+}
+
+.extension-wrap input {
+    flex: 1.2;
+}
+
+.tab-nav-landscape {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px !important;
+}
+
+.tab-nav-landscape .btn {
+    padding: 10px 24px !important;
+    font-size: 0.86rem !important;
+}
+
+/* Split Landscape layout for Tab 3: Account & Security */
+.form-split-landscape {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+.form-subcol-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #ff2233;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid rgba(255, 34, 51, 0.3);
+}
+
+.form-grid-compact-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+}
+
+.form-grid-compact-2 .form-group {
+    margin-bottom: 4px;
+}
+
+.form-grid-compact-2 label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.form-grid-compact-2 input {
+    height: 38px !important;
+    padding: 0 14px !important;
+    font-size: 0.88rem !important;
+}
+
+.security-questions-landscape {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group-compact {
+    margin-bottom: 2px !important;
+}
+
+.form-group-compact label {
+    font-size: 0.73rem !important;
+    margin-bottom: 2px !important;
+}
+
+.form-group-compact input,
+.form-group-compact select {
+    height: 36px !important;
+    padding: 0 14px !important;
+    font-size: 0.86rem !important;
+}
+
+.form-group-compact select {
+    padding: 0 10px !important;
+    font-size: 0.8rem !important;
+}
+
+/* The wide card gives the recovery questions their own three-across row. */
+.security-questions-title {
+    margin-top: 10px;
+}
+
+.questions-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.questions-row .form-group-compact {
+    margin-bottom: 0 !important;
+}
+
+@media (max-width: 992px) {
+    .questions-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Horizontal Finish Bar */
+.finish-landscape-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.finish-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: nowrap;
+    flex: 1;
+}
+
+.finish-left .check-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.captcha-landscape-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.captcha-landscape-row .field-error-slot {
+    flex-basis: 100%;
+}
+
+.captcha-landscape-row .captcha-img {
+    height: 36px;
+    width: auto;
+    border-radius: 8px;
+}
+
+.captcha-landscape-row .captcha-refresh {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 0.75rem;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    cursor: pointer;
+}
+
+.captcha-input-compact {
+    height: 36px !important;
+    width: 150px !important;
+    padding: 0 14px !important;
+    font-size: 0.86rem !important;
+}
+
+@media (max-width: 992px) {
+    .form-grid-4col {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .form-split-landscape {
+        grid-template-columns: 1fr;
+    }
+
+    .finish-landscape-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .finish-left {
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .consent-field {
+        max-width: none;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Two tabs leave room for their names; the numbers alone are a riddle. */
+    .tab-bar-landscape .tab-name {
+        display: inline;
+        font-size: 0.76rem;
+    }
+
+    .tab-bar-landscape .tab-link {
+        padding: 8px 10px;
+        font-size: 0.76rem;
+    }
+
+    .register-landscape-header {
+        gap: 12px;
+    }
+}
+
+/* 1280x720 and other short windows: five columns pack the details fields, the
+   frame gives back its air and the error lanes shrink, so the whole form fits
+   without the page needing to scroll. */
+@media (min-width: 993px) and (max-height: 820px) {
+    body.register-page-theme .register-shell {
+        padding: 88px 24px 6px;
+    }
+
+    body.register-page-theme .register-card.register-card-landscape {
+        padding: 12px 24px 10px !important;
+    }
+
+    body.register-page-theme .register-card.register-card-split {
+        padding: 0 !important;
+    }
+
+    .register-panel {
+        padding: 12px 24px 10px;
+    }
+
+    .register-landscape-header {
+        gap: 12px;
+        margin-bottom: 4px;
+        padding-bottom: 4px;
+    }
+
+    .register-top-logo .mockup-logo-img {
+        height: 34px;
+    }
+
+    .register-header-text .auth-heading {
+        font-size: 1.15rem;
+    }
+
+    .register-header-text .form-subtitle {
+        font-size: 0.72rem;
+    }
+
+    .tab-bar-landscape {
+        margin-bottom: 6px !important;
+        padding: 3px;
+    }
+
+    body.register-page-theme .tab-bar-landscape .tab-link {
+        padding: 4px 12px;
+        font-size: 0.78rem;
+    }
+
+    .form-grid-landscape.form-grid-4col {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 7px 10px;
+    }
+
+    .personal-form-stack {
+        gap: 5px;
+    }
+
+    .field-error-slot {
+        min-height: 12px;
+        font-size: 0.64rem;
+    }
+
+    .form-grid-landscape .form-group,
+    .form-grid-4col .form-group {
+        gap: 4px;
+    }
+
+    .form-grid-landscape .form-group label,
+    .form-grid-4col .form-group label {
+        font-size: 0.68rem;
+        margin-bottom: 0;
+    }
+
+    .form-grid-landscape .form-group input,
+    .form-grid-landscape .form-group select,
+    .form-grid-4col .form-group input,
+    .form-grid-4col .form-group select {
+        height: 33px !important;
+        padding: 0 9px !important;
+        font-size: 0.78rem !important;
+    }
+
+    .tab-nav-landscape {
+        margin-top: 6px !important;
+        padding-top: 6px !important;
+    }
+
+    .tab-nav-landscape .btn {
+        padding: 8px 22px !important;
+        font-size: 0.82rem !important;
+    }
+}
+
+/* ------------------------------------------------------------
+   Login / forgot-password re-skin: the same boxed look as the
+   registration card - small radius instead of full capsules.
+   ------------------------------------------------------------ */
+body.login-page-theme .capsule-control .capsule-input,
+body.login-page-theme .login-card .captcha-img,
+body.login-page-theme .capsule-refresh,
+body.login-page-theme .capsule-btn,
+body.login-page-theme .login-brand-badge,
+body.login-page-theme .login-form-col select {
+    border-radius: 10px;
+}
+
+/* Short windows shrink the fields; the captcha image and its button follow
+   so the whole security-check row keeps one height. */
+@media (max-height: 820px) {
+    body.login-page-theme .login-card .captcha-img,
+    body.login-page-theme .capsule-refresh {
+        height: 44px;
+    }
+}
+
+/* ------------------------------------------------------------
+   Registration re-skin: one small corner radius on every control
+   in the card instead of full pills, a quieter placeholder and a
+   compact eye toggle.
+   ------------------------------------------------------------ */
+body.register-page-theme .register-card .form-group input,
+body.register-page-theme .register-card .form-group select,
+body.register-page-theme .register-card .captcha-input-compact {
+    border-radius: 9px !important;
+}
+
+body.register-page-theme .register-card .btn,
+body.register-page-theme .register-card .captcha-refresh {
+    border-radius: 9px !important;
+}
+
+body.register-page-theme .tab-bar-landscape {
+    border-radius: 12px;
+}
+
+body.register-page-theme .tab-bar-landscape .tab-link {
+    border-radius: 8px;
+    /* Two tabs share the bar instead of clustering on the left. */
+    max-width: none;
+}
+
+body.register-page-theme .register-card ::placeholder {
+    color: rgba(255, 255, 255, 0.42);
+    font-size: 0.74rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+}
+
+/* The split card needs a wider frame than the old single-column shell, so the
+   banner can take its extra slice without squeezing the form. */
+body.register-page-theme .register-shell {
+    max-width: 1240px;
+}
+
+/* Four credentials in one row: four columns even inside the five-column grid
+   that packs the address block on short screens. */
+@media (min-width: 993px) {
+    body.register-page-theme .register-card .account-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+
+/* ------------------------------------------------------------
+   "End session" - sidebar action and the idle warning buttons
+   ------------------------------------------------------------ */
+.idle-warning-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 4px;
+}
+
+.idle-warning .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+}
+
+.idle-warning .btn-ghost:hover {
+    color: var(--text);
+    border-color: var(--brand-line);
+    background: var(--brand-soft);
+}
+
+.mockup-sidebar-link.sidebar-end-session {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-soft);
+    border-radius: 0 0 9999px 9999px;
+    color: var(--brand-hover);
+}
+
+.mockup-sidebar-link.sidebar-end-session:hover {
+    color: var(--on-brand);
+    background: var(--brand);
+}
+
+/* ------------------------------------------------------------
+   Header brand: crest + the approved system name in words.
+   Replaces the old About / Features / Contact pill, which is
+   not part of the handout's header layout.
+   ------------------------------------------------------------ */
+.brand-hd-link {
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.brand-name {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+    line-height: 1.15;
+    max-width: 22ch;
+}
+
+/* The header is logo | name | links. On a narrow window the name is the
+   first thing to go, so the links never wrap under the crest. */
+@media (max-width: 1100px) {
+    .brand-name {
+        font-size: 0.86rem;
+        max-width: 16ch;
+    }
+}
+
+@media (max-width: 860px) {
+    .brand-name {
+        display: none;
+    }
+}
+
+.site-header .header-inner {
+    flex-wrap: nowrap;
+}
+
+.site-header .site-nav {
+    margin-left: auto;
+    flex-wrap: nowrap;
+}
+
+/* The header stays one row at every width: crest (and name when it fits) on
+   the left, the page links on the right. The old rule stacked them below
+   720px, which pushed Home / Register / Login under the crest. */
+@media (max-width: 720px) {
+    .site-header .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding: 0 14px;
+    }
+
+    .site-header .site-nav {
+        width: auto;
+        margin-left: auto;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .site-header .site-nav > a {
+        padding: 7px 13px;
+        font-size: 0.78rem;
+    }
+
+    .site-header .header-hd-logo {
+        height: 46px;
+    }
+}
+
+/* ============================================================
+   HEADER LAYOUT - one row, always.
+   Crest and system name on the left, the page links on the
+   right. Written with !important so no older rule or media
+   query can push the links under the crest again.
+   ============================================================ */
+.site-header .header-inner {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 14px !important;
+}
+
+.site-header .site-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    margin-left: auto !important;
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+}
+
+/* ------------------------------------------------------------
+   Front banner: the home hero now cross-fades the three
+   frontbanner images instead of one fixed photo.
+   ------------------------------------------------------------ */
+.home-hero-slides {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.home-hero-slide,
+.home-hero-slides .register-banner-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+.home-hero-slides .hs-front-1 { background-image: url('an-empty-basketball-court-with-red-floor-photo.png'); }
+.home-hero-slides .hs-front-2 { background-image: url('login_arena.jpg'); }
+.home-hero-slides .hs-front-3 { background-image: url('bkb_bg.jpg'); }
+
+/* The last slide is a silent, looping clip. The embed is cropped to fill
+   the hero at any window shape: the frame takes whichever is larger - the
+   slide width, or the width a 16:9 player needs for the slide height. The
+   photo below stays as the fallback if the embed cannot load. */
+.home-hero-slides .hs-front-3 {
+    background-color: #08080a;
+}
+
+/* The measuring box sits inside the slide, never on it: the slide is what
+   the zoom animation scales, and container units must not follow that
+   scale or the embed would be resized on every frame. */
+.home-hero-slides .hero-video-box {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+}
+
+.home-hero-slides .hero-video-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: transparent;
+    border: 0;
+    pointer-events: none;
+}
+
+@supports (width: 1cqw) {
+    .home-hero-slides .hero-video-frame {
+        width: max(100cqw, 177.78cqh);
+        height: max(100cqh, 56.25cqw);
+    }
+}
+
+/* Slow Ken Burns drift on the hero photos: odd slides push in, even
+   slides pull out, spread across the five seconds each one is shown.
+   The resting transform equals the end of each animation, so a slide
+   never jumps at the moment the next one fades in. */
+@keyframes hero-slide-zoom-in {
+    from { transform: scale(1.01); }
+    to   { transform: scale(1.13); }
+}
+
+@keyframes hero-slide-zoom-out {
+    from { transform: scale(1.13); }
+    to   { transform: scale(1.01); }
+}
+
+.home-hero-slides .register-banner-slide {
+    transform: scale(1.13);
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.home-hero-slides .register-banner-slide:nth-child(even) {
+    transform: scale(1.01);
+}
+
+.home-hero-slides .register-banner-slide.is-active {
+    animation: hero-slide-zoom-in 5s linear both;
+}
+
+.home-hero-slides .register-banner-slide.is-active:nth-child(even) {
+    animation-name: hero-slide-zoom-out;
+}
+
+/* Visitors who ask for less motion keep the cross-fade only. */
+@media (prefers-reduced-motion: reduce) {
+    .home-hero-slides .register-banner-slide,
+    .home-hero-slides .register-banner-slide:nth-child(even) {
+        transform: scale(1.04);
+    }
+
+    .home-hero-slides .register-banner-slide.is-active,
+    .home-hero-slides .register-banner-slide.is-active:nth-child(even) {
+        animation: none;
+    }
+
+    .home-hero-content {
+        transition: none;
+    }
+}
+
+/* The clip slide is shown whole: no slow drift, no crop beyond the cover. */
+.home-hero-slides .hs-front-3,
+.home-hero-slides .hs-front-3.is-active {
+    animation: none;
+    transform: scale(1.02);
+}
+
+/* While the clip plays the headline steps back, then fades in again the
+   moment it ends and the banner returns to the photos. */
+.home-hero-content {
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.home-hero-stage.is-showing-video .home-hero-content {
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+}
+
+/* Three frosted frames that ride along with the photo after the clip: they
+   drift in, then fade out together with the photo that carries them. */
+.hero-glass-trio {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 9px;
+    z-index: 6;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.hero-glass-trio.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.hero-glass-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    margin: 0;
+    padding: 7px 7px 9px;
+    width: clamp(88px, 8vw, 118px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    opacity: 0;
+    transform: translateX(28px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.hero-glass-trio.is-visible .hero-glass-card {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.hero-glass-trio.is-visible .hero-glass-card:nth-child(2) { transition-delay: 0.1s; }
+.hero-glass-trio.is-visible .hero-glass-card:nth-child(3) { transition-delay: 0.2s; }
+
+.hero-glass-shot {
+    flex: none;
+    width: 100%;
+    height: clamp(106px, 10.3vw, 146px);
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.06);
+    background-size: cover;
+    background-position: center;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.hero-glass-card figcaption {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Narrow windows keep the headline room: the frames step aside first. */
+@media (max-width: 1160px) {
+    .hero-glass-trio {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-glass-trio,
+    .hero-glass-card {
+        transition: none;
+    }
+}
+
+
+/* ------------------------------------------------------------
+   DASHBOARD READABILITY PASS
+   The cards are light, so every label inside them must be a
+   darker grey than the site-wide muted colour used on the dark
+   pages. Sizes get a small bump for tables and captions.
+   ------------------------------------------------------------ */
+.mockup-dash-title,
+.mockup-section-heading {
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+
+.mockup-dash-subtitle {
+    color: #475569;
+    font-size: 0.96rem;
+}
+
+.mockup-stat-num {
+    color: #0f172a;
+}
+
+.mockup-stat-label {
+    color: #475569;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.mockup-recent-table {
+    font-size: 0.93rem;
+}
+
+.mockup-recent-table th {
+    color: #475569;
+    font-size: 0.84rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.mockup-recent-table td {
+    color: #1f2937;
+}
+
+/* Filters and the security suite sit on the same light card. */
+.mockup-dash-card .form-group label,
+.mockup-dash-card .field-hint,
+.mockup-dash-card .bar-label {
+    color: #475569;
+}
+
+.mockup-dash-card .bar-value {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+/* Empty / secondary text must still be readable, not near-white. */
+.mockup-dash-card .empty-row,
+.mockup-dash-card small {
+    color: #64748b;
+}
+
+/* Badges: keep the coloured pill but make the label solid. */
+.mockup-badge {
+    font-size: 0.8rem;
+    letter-spacing: 0.01em;
+}
+
+/* ------------------------------------------------------------
+   Auth-card logo: gentle float while idle, glow + lift on hover.
+   The float lives on the link and the scale on the image, so the
+   two transforms never fight each other.
+   ------------------------------------------------------------ */
+.mockup-logo-link {
+    animation: logo-float 6s ease-in-out infinite;
+    transform-origin: center bottom;
+}
+
+.mockup-logo-link:hover {
+    transform: none; /* the animation owns the link transform */
+}
+
+.mockup-logo-img {
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+                filter 0.45s ease;
+}
+
+.mockup-logo-link:hover .mockup-logo-img,
+.mockup-logo-link:focus-visible .mockup-logo-img {
+    transform: scale(1.07);
+    filter: drop-shadow(0 14px 34px rgba(229, 25, 38, 0.8))
+            drop-shadow(0 0 22px rgba(255, 70, 80, 0.35));
+}
+
+@keyframes logo-float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-9px) rotate(-0.6deg); }
+}
+
+/* Anyone who asks the system to reduce motion gets a still logo. */
+@media (prefers-reduced-motion: reduce) {
+    .mockup-logo-link { animation: none; }
+    .mockup-logo-img { transition: none; }
+}
+
+/* ------------------------------------------------------------
+   Logo flip - automatic, no hover needed.
+   The crest flips once every few seconds and then rests, the
+   same way the banner slides rotate on their own. `rotate` is
+   a separate property, so the scale and float still run.
+   ------------------------------------------------------------ */
+.mockup-logo-link {
+    perspective: 900px;
+}
+
+.mockup-logo-img {
+    backface-visibility: visible;
+    transform-style: preserve-3d;
+    animation: logo-flip 5s cubic-bezier(0.6, 0, 0.35, 1) infinite;
+}
+
+@keyframes logo-flip {
+    /* rest, flip a full turn, rest again - loops forever */
+    0%, 100% { rotate: y 0deg; }
+    40%      { rotate: y 360deg; }
+    55%      { rotate: y 360deg; }
+}
+
+/* Hover now only adds the glow; it no longer starts the flip. */
+.mockup-logo-link:hover .mockup-logo-img,
+.mockup-logo-link:focus-visible .mockup-logo-img {
+    animation-name: logo-flip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mockup-logo-img {
+        animation: none;
+    }
+}
+
+/* ============================================================
+   DASHBOARD SHELL - transparent header, dark page, dark red rail
+   ============================================================ */
+
+/* 1. Transparent header over the dark page. */
+body.app-shell .site-header,
+body.dashboard-page-theme .site-header {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+
+/* 2. Plain dark page instead of the arena photo. */
+body.dashboard-page-theme {
+    background-color: #06070a;
+    background-image: none;
+}
+
+/* 3. Sidebar rail: dark red gradient. */
+.app-sidebar {
+    background: linear-gradient(180deg, #10050a 0%, #2b0811 38%, #4d0d18 72%, #6d1220 100%);
+    border-right: 1px solid rgba(216, 27, 36, 0.28);
+}
+
+/* 4. The bottom of the rail uses a banner image instead of the silhouette. */
+.app-sidebar .sidebar-player-art {
+    margin-top: auto;
+    min-height: 210px;
+    padding: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background-image:
+        linear-gradient(180deg, rgba(8, 3, 5, 0.05) 0%, rgba(8, 3, 5, 0.55) 55%, rgba(8, 3, 5, 0.92) 100%),
+        url('banner2.jpg');
+    background-size: cover, cover;
+    background-position: center center, center top;
+    background-repeat: no-repeat, no-repeat;
+}
+
+/* The old stick-figure drawing is replaced by the banner. */
+.app-sidebar .sidebar-player-art .sidebar-silhouette-img {
+    display: none;
+}
+
+/* Links stay legible on the red gradient. */
+.mockup-sidebar-link {
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.mockup-sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+
+.mockup-sidebar-link.is-active {
+    background: linear-gradient(180deg, #ff1a28 0%, #b80512 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(214, 10, 24, 0.45);
+}
+
+/* ============================================================
+   WHITE DASHBOARD + GLASS HEADER  (latest pass)
+   ============================================================ */
+
+/* 1. White page, and the big white card box is gone: the content
+      now sits straight on the page. */
+body.dashboard-page-theme,
+body.app-shell {
+    background-color: #ffffff;
+    background-image: none;
+}
+
+.mockup-dash-card {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    color: #1e2530;
+}
+
+.mockup-dash-card::before {
+    display: none;
+}
+
+.mockup-main-canvas {
+    background: transparent;
+}
+
+/* The inner cards keep a light fill + border so they still read as cards. */
+.mockup-stat-card,
+.mockup-upcoming-card {
+    background: #ffffff;
+    border: 1.5px solid #e6eaf1;
+}
+
+/* Footer text must be dark now that the page is white. */
+body.dashboard-page-theme .site-footer,
+body.app-shell .site-footer {
+    background: transparent;
+    border-top: 1px solid #e6eaf1;
+}
+
+body.dashboard-page-theme .footer-brand span,
+body.app-shell .footer-brand span {
+    color: #111827;
+}
+
+body.dashboard-page-theme .footer-meta,
+body.app-shell .footer-meta {
+    color: #64748b;
+}
+
+/* 2. Header: frosted white glass, semi-transparent + blurred. */
+body.app-shell .site-header,
+body.dashboard-page-theme .site-header {
+    background: rgba(255, 255, 255, 0.62) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
+    backdrop-filter: blur(18px) saturate(1.15) !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+}
+
+/* On a white bar the brand text has to be dark. */
+body.app-shell .site-header .brand-name,
+body.dashboard-page-theme .site-header .brand-name {
+    color: #111827;
+}
+
+/* Logout / Home pills sit on white: give them a solid dark look. */
+body.app-shell .site-header .nav-pill-ghost,
+body.dashboard-page-theme .site-header .nav-pill-ghost {
+    background: #111827;
+    border-color: #111827;
+    color: #ffffff;
+}
+
+body.app-shell .site-header .nav-pill-ghost:hover,
+body.dashboard-page-theme .site-header .nav-pill-ghost:hover {
+    background: #1f2937;
+    border-color: #1f2937;
+    color: #ffffff;
+}
+
+/* 3. Sidebar: shorter banner, no visible scrollbar. */
+.app-sidebar {
+    overflow-y: auto;
+    scrollbar-width: none;          /* Firefox */
+    -ms-overflow-style: none;       /* old Edge */
+}
+
+.app-sidebar::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+.app-sidebar .sidebar-player-art {
+    min-height: 116px;
+    max-height: 116px;
+}
+
+/* 4. Idle / End-session popup: centred both axes, 60-second countdown. */
+.idle-warning {
+    left: 50%;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+    max-width: calc(100vw - 32px);
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 16px 22px;
+    border-left-width: 4px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    box-shadow: 0 22px 64px rgba(0, 0, 0, 0.55);
+    z-index: 130;
+}
+
+.idle-warning strong {
+    font-size: 1rem;
+}
+
+.idle-warning [data-idle-count] {
+    display: inline-block;
+    min-width: 2ch;
+    color: #ff6b73;
+    font-variant-numeric: tabular-nums;
+}
+
+.idle-warning .idle-warning-actions {
+    margin-left: 8px;
+}
+
+/* ============================================================
+   HEADER - RED GRADIENT GLASS
+   Semi-transparent brand-red gradient over a blur, so the bar
+   reads as glass while staying on-theme.
+   ============================================================ */
+body.app-shell .site-header,
+body.dashboard-page-theme .site-header {
+    background: linear-gradient(
+        135deg,
+        rgba(216, 27, 36, 0.62) 0%,
+        rgba(157, 14, 21, 0.66) 45%,
+        rgba(109, 18, 32, 0.72) 100%
+    ) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.25) !important;
+    backdrop-filter: blur(18px) saturate(1.25) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.22) inset,
+        0 10px 30px rgba(120, 8, 16, 0.22) !important;
+}
+
+/* White text on the red glass. */
+body.app-shell .site-header .brand-name,
+body.dashboard-page-theme .site-header .brand-name {
+    color: #ffffff;
+}
+
+/* Links: frosted translucent pills instead of the solid dark ones. */
+body.app-shell .site-header .nav-pill-ghost,
+body.dashboard-page-theme .site-header .nav-pill-ghost {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1.2px solid rgba(255, 255, 255, 0.38);
+    color: #ffffff;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+body.app-shell .site-header .nav-pill-ghost:hover,
+body.dashboard-page-theme .site-header .nav-pill-ghost:hover {
+    background: rgba(255, 255, 255, 0.30);
+    border-color: rgba(255, 255, 255, 0.65);
+    color: #ffffff;
+}
+
+/* The Logout pill gets a slightly stronger tint so it reads as an action. */
+body.app-shell .site-header .nav-pill-ghost[href*="logout"],
+body.dashboard-page-theme .site-header .nav-pill-ghost[href*="logout"] {
+    background: rgba(0, 0, 0, 0.28);
+    border-color: rgba(255, 255, 255, 0.30);
+}
+
+/* ============================================================
+   UNIFORM HEADER + SIDEBAR
+   Both bars share one red ramp. The rail now runs up behind the
+   header (top: 0) with its content pushed down, so the two meet
+   with no seam and no white gap.
+   ============================================================ */
+
+/* The rail starts at the very top of the viewport... */
+@media (min-width: 901px) {
+    .app-sidebar {
+        top: 0;
+        padding-top: calc(var(--header-h) + 18px);
+        /* Hold the same shade behind the header, then ramp down to red. */
+        background: linear-gradient(
+            180deg,
+            #2b0811 0,
+            #2b0811 var(--header-h),
+            #48101a 55%,
+            #5d1422 80%,
+            #6d1220 100%
+        );
+    }
+}
+
+/* ...and the header ends on exactly the shade the rail starts with. */
+body.app-shell .site-header,
+body.dashboard-page-theme .site-header {
+    background: linear-gradient(
+        180deg,
+        #1c0509 0%,
+        #2b0811 100%
+    ) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+}
+
+/* Keep the rail behind the header so the seam never shows. */
+body.app-shell .site-header,
+body.dashboard-page-theme .site-header {
+    z-index: 100;
+}
+
+body.app-shell .app-sidebar,
+body.dashboard-page-theme .app-sidebar {
+    z-index: 60;
+}
+
+/* White text on the darker red bar. */
+body.app-shell .site-header .brand-name,
+body.dashboard-page-theme .site-header .brand-name {
+    color: #ffffff;
+}
+
+/* ============================================================
+   LIGHT DASHBOARD THEME
+   No black panels anywhere on the signed-in pages. Every box is
+   a white card with a soft border, and every label is a dark
+   slate so it reads on white.
+   ============================================================ */
+body.app-shell .card,
+body.dashboard-page-theme .card {
+    background: #ffffff;
+    border: 1px solid #e6eaf1;
+    color: #1f2937;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body.app-shell .card h1,
+body.app-shell .card h2,
+body.app-shell .card h3,
+body.dashboard-page-theme .card h1,
+body.dashboard-page-theme .card h2,
+body.dashboard-page-theme .card h3 {
+    color: #0f172a;
+}
+
+body.app-shell .section-title,
+body.dashboard-page-theme .section-title {
+    color: #0f172a;
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+    margin: 26px 0 14px;
+}
+
+/* Summary counters: white cards, dark numbers, coloured accents only. */
+body.app-shell .summary-card,
+body.dashboard-page-theme .summary-card {
+    background: #ffffff;
+    border: 1px solid #e6eaf1;
+    color: #475569;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body.app-shell .summary-card .num,
+body.dashboard-page-theme .summary-card .num {
+    color: #0f172a;
+}
+
+/* Card 1 = successful log-ins (green), card 2 = failed log-ins (red). */
+body.app-shell .summary-card:first-child .num,
+body.dashboard-page-theme .summary-card:first-child .num {
+    color: #15803d;
+}
+
+body.app-shell .summary-card:nth-child(2) .num,
+body.dashboard-page-theme .summary-card:nth-child(2) .num {
+    color: #b91c1c;
+}
+
+/* Tables. */
+body.app-shell .table-container,
+body.dashboard-page-theme .table-container {
+    background: #ffffff;
+    border: 1px solid #e6eaf1;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+body.app-shell .data-table thead th,
+body.dashboard-page-theme .data-table thead th {
+    background: #f8fafc;
+    color: #475569;
+    border-bottom: 1px solid #e6eaf1;
+}
+
+body.app-shell .data-table tbody td,
+body.dashboard-page-theme .data-table tbody td {
+    color: #1f2937;
+    border-bottom: 1px solid #eef2f7;
+}
+
+body.app-shell .data-table tbody tr:hover,
+body.dashboard-page-theme .data-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+body.app-shell .empty-row,
+body.dashboard-page-theme .empty-row {
+    color: #64748b;
+}
+
+/* Bars and hints. */
+body.app-shell .bar,
+body.dashboard-page-theme .bar {
+    background: #eef2f7;
+}
+
+body.app-shell .bar-label,
+body.app-shell .bar-value,
+body.dashboard-page-theme .bar-label,
+body.dashboard-page-theme .bar-value {
+    color: #475569;
+}
+
+body.app-shell .field-hint,
+body.dashboard-page-theme .field-hint {
+    color: #64748b;
+}
+
+/* Form controls on the light pages. */
+body.app-shell .form-group input,
+body.app-shell .form-group select,
+body.app-shell .form-group textarea,
+body.dashboard-page-theme .form-group input,
+body.dashboard-page-theme .form-group select,
+body.dashboard-page-theme .form-group textarea {
+    background: #ffffff;
+    border: 1px solid #dfe5ee;
+    color: #111827;
+}
+
+body.app-shell .form-group input:focus,
+body.app-shell .form-group select:focus,
+body.app-shell .form-group textarea:focus,
+body.dashboard-page-theme .form-group input:focus,
+body.dashboard-page-theme .form-group select:focus,
+body.dashboard-page-theme .form-group textarea:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(216, 27, 36, 0.12);
+}
+
+body.app-shell .form-group label,
+body.dashboard-page-theme .form-group label {
+    color: #334155;
+}
+
+/* Extra components on the admin / user pages (also light). */
+body.app-shell .form-control,
+body.app-shell .field-input,
+body.dashboard-page-theme .form-control,
+body.dashboard-page-theme .field-input {
+    background: #ffffff;
+    border: 1px solid #dfe5ee;
+    color: #111827;
+}
+
+body.app-shell .form-control::placeholder,
+body.app-shell .field-input::placeholder,
+body.dashboard-page-theme .form-control::placeholder,
+body.dashboard-page-theme .field-input::placeholder {
+    color: #94a3b8;
+}
+
+body.app-shell .btn-secondary,
+body.dashboard-page-theme .btn-secondary {
+    background: #ffffff;
+    border: 1px solid #dfe5ee;
+    color: #111827;
+}
+
+body.app-shell .btn-secondary:hover,
+body.dashboard-page-theme .btn-secondary:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+body.app-shell .action-btn,
+body.dashboard-page-theme .action-btn {
+    background: #ffffff;
+    border: 1px solid #dfe5ee;
+    color: #334155;
+}
+
+body.app-shell .action-btn:hover,
+body.dashboard-page-theme .action-btn:hover {
+    background: #f8fafc;
+    border-color: var(--brand-line);
+    color: var(--brand);
+}
+
+body.app-shell .mockup-table-container,
+body.dashboard-page-theme .mockup-table-container {
+    background: #ffffff;
+    border: 1px solid #e6eaf1;
+}
+
+body.app-shell .mockup-details-table td,
+body.app-shell .mockup-details-table th,
+body.dashboard-page-theme .mockup-details-table td,
+body.dashboard-page-theme .mockup-details-table th {
+    color: #334155;
+    border-bottom: 1px solid #eef2f7;
+}
+
+/* Page headings outside the card (admin / account). */
+body.app-shell .page-hero h1,
+body.app-shell .page-hero p,
+body.dashboard-page-theme .page-hero h1,
+body.dashboard-page-theme .page-hero p {
+    color: #0f172a;
+}
+
+/* ============================================================
+   DASHBOARD CANVAS - soft salmon instead of white
+   The sample colour is a warm salmon; it is lightened here so
+   the dark slate text and the white cards keep strong contrast.
+   ============================================================ */
+body.dashboard-page-theme,
+body.app-shell {
+    background-color: #fbb6b6;
+    background-image: linear-gradient(
+        180deg,
+        #fdc9c9 0%,
+        #fbb6b6 45%,
+        #f9a9a9 100%
+    );
+}
+
+/* Cards stay white on the tinted canvas, with a slightly warmer edge. */
+body.app-shell .card,
+body.dashboard-page-theme .card,
+body.app-shell .summary-card,
+body.dashboard-page-theme .summary-card,
+body.app-shell .table-container,
+body.dashboard-page-theme .table-container,
+body.app-shell .mockup-table-container,
+body.dashboard-page-theme .mockup-table-container {
+    border-color: #f3dede;
+}
+
+/* The header and the rail keep their dark red, so the pink page sits between
+   two strong bars instead of washing out. */
+
+/* ============================================================
+   VERY LIGHT RED CANVAS + FLATTER, SHADOWED BOXES
+   ============================================================ */
+body.dashboard-page-theme,
+body.app-shell {
+    background-color: #fff3f3;
+    background-image: linear-gradient(
+        180deg,
+        #fff8f8 0%,
+        #fff3f3 45%,
+        #ffeaea 100%
+    );
+}
+
+/* Every panel on the signed-in pages: tighter corners and a soft lift. */
+body.app-shell .card,
+body.dashboard-page-theme .card,
+body.app-shell .mockup-stat-card,
+body.dashboard-page-theme .mockup-stat-card,
+body.app-shell .mockup-upcoming-card,
+body.dashboard-page-theme .mockup-upcoming-card,
+body.app-shell .summary-card,
+body.dashboard-page-theme .summary-card,
+body.app-shell .table-container,
+body.dashboard-page-theme .table-container,
+body.app-shell .mockup-table-container,
+body.dashboard-page-theme .mockup-table-container,
+body.app-shell .mockup-recent-table,
+body.dashboard-page-theme .mockup-recent-table {
+    border-radius: 12px;
+    border: 1px solid #f4dede;
+    box-shadow:
+        0 6px 18px rgba(178, 24, 36, 0.10),
+        0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+/* The table container holds the table, so it takes the rounded corners. */
+body.app-shell .table-container,
+body.dashboard-page-theme .table-container,
+body.app-shell .mockup-table-container,
+body.dashboard-page-theme .mockup-table-container {
+    overflow: hidden;
+}
+
+/* Quick Action rows keep a softer 12px corner too, not a full pill. */
+body.app-shell .btn-action-pill-white,
+body.dashboard-page-theme .btn-action-pill-white {
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(178, 24, 36, 0.08);
+}
+
+/* Section dividers read better on the tinted canvas. */
+body.app-shell .mockup-security-suite,
+body.dashboard-page-theme .mockup-security-suite {
+    border-top-color: #f4dede;
+}
+
+/* ============================================================
+   SIDEBAR BRAND - crest + approved system name
+   The rail is fixed, so the brand stays on screen while the page
+   scrolls. Only the nav below it scrolls, when the list is taller
+   than the window.
+   ============================================================ */
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 0 6px 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    text-decoration: none;
+}
+
+.sidebar-brand-mark {
+    display: block;
+    flex-shrink: 0;
+    transform-origin: center bottom;
+    animation: logo-float 6s ease-in-out infinite;
+}
+
+/* Same treatment as the log-in crest: smooth scale and glow on hover. */
+.sidebar-brand-logo {
+    height: 48px;
+    width: auto;
+    filter: drop-shadow(0 6px 16px rgba(229, 25, 38, 0.45));
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+                filter 0.45s ease;
+}
+
+.sidebar-brand:hover .sidebar-brand-logo,
+.sidebar-brand:focus-visible .sidebar-brand-logo {
+    transform: scale(1.07);
+    filter: drop-shadow(0 14px 34px rgba(229, 25, 38, 0.8))
+            drop-shadow(0 0 22px rgba(255, 70, 80, 0.35));
+}
+
+.sidebar-brand-name {
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-brand-mark { animation: none; }
+    .sidebar-brand-logo { transition: none; }
+}
+
+/* Desktop rail: the brand is pinned, the nav is the scrollable part. */
+@media (min-width: 901px) {
+    .app-sidebar {
+        overflow: hidden;
+    }
+
+    .app-sidebar .sidebar-panel {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar-brand {
+        padding: 2px 4px 10px;
+        margin-bottom: 10px;
+    }
+
+    .sidebar-brand-logo {
+        height: 44px;
+    }
+
+    .sidebar-brand-name {
+        font-size: 0.78rem;
+    }
+}
+
+/* The header crest steps aside on the signed-in layout: the rail owns it. */
+@media (min-width: 901px) {
+    body.app-shell .site-header .brand-hd-link,
+    body.dashboard-page-theme .site-header .brand-hd-link {
+        display: none;
+    }
+}
+
+/* Under 900px the rail is no longer fixed, so the crest goes back into the
+   sticky header and the in-rail copy is hidden. */
+@media (max-width: 900px) {
+    body.app-shell .sidebar-brand,
+    body.dashboard-page-theme .sidebar-brand {
+        display: none;
+    }
+}
+
+/* ============================================================
+   DASHBOARD POLISH PASS
+   ============================================================ */
+
+/* 1. Footer: sits flush at the very bottom of the page and is slimmer. */
+body.app-shell .site-footer,
+body.dashboard-page-theme .site-footer {
+    margin-top: 0;
+}
+
+body.app-shell .footer-inner,
+body.dashboard-page-theme .footer-inner {
+    max-width: none;
+    padding: 12px 26px;
+    gap: 10px;
+}
+
+body.app-shell .site-footer .logo-mark-sm,
+body.dashboard-page-theme .site-footer .logo-mark-sm {
+    width: 26px;
+    height: 26px;
+}
+
+body.app-shell .footer-brand,
+body.dashboard-page-theme .footer-brand {
+    font-size: 0.8rem;
+    gap: 8px;
+}
+
+body.app-shell .footer-meta,
+body.dashboard-page-theme .footer-meta {
+    font-size: 0.74rem;
+}
+
+/* 2. Activity log: the IP and Details columns were clipped by the rounded
+      container. Scroll the table sideways instead of cutting it off. */
+body.app-shell .table-container,
+body.dashboard-page-theme .table-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+body.app-shell .data-table,
+body.dashboard-page-theme .data-table {
+    min-width: 760px;
+}
+
+/* 3. Sidebar brand: lifted slightly, with more room above the nav so the
+      crest is not crowding the first link. */
+@media (min-width: 901px) {
+    .app-sidebar {
+        padding-top: calc(var(--header-h) + 14px);
+    }
+
+    .sidebar-brand {
+        padding-bottom: 18px;
+        margin-bottom: 18px;
+    }
+}
+
+/* 4. Idle / End-session popup: narrower and taller, actions stacked under
+      the text instead of stretching the bar across the screen. */
+.idle-warning {
+    width: min(430px, calc(100vw - 32px));
+    max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 26px 28px 24px;
+    text-align: center;
+}
+
+.idle-warning .idle-warning-actions {
+    margin: 2px 0 0;
+    justify-content: center;
+}
+
+/* ============================================================
+   SIGNED-IN SHELL: RAIL FIRST, HEADER SECOND
+   The rail owns the whole left column from the very top (crest
+   and name included), and the header starts at the rail edge so
+   it never runs behind it. Scrolling leaves no empty band above
+   the header or above the rail.
+   ============================================================ */
+@media (min-width: 901px) {
+    body.app-shell .app-sidebar,
+    body.dashboard-page-theme .app-sidebar {
+        top: 0;
+        left: 0;
+        padding-top: 16px;
+    }
+
+    body.app-shell .site-header,
+    body.dashboard-page-theme .site-header {
+        margin-left: var(--rail-w);
+        width: auto;
+    }
+}
+
+/* The signed-in header is pinned to the content column: fixed, because the
+   page's horizontal clip turns body into a scroll container and a sticky
+   header would scroll away with the page. The body gets the matching top
+   padding so the content still starts under the bar. */
+@media (min-width: 901px) {
+    body.app-shell .site-header,
+    body.dashboard-page-theme .site-header {
+        position: fixed;
+        top: 0;
+        left: var(--rail-w);
+        right: 0;
+        margin-left: 0;
+        width: auto;
+        z-index: 100;
+    }
+
+    body.app-shell .app-body,
+    body.dashboard-page-theme .app-body {
+        padding-top: var(--header-h);
+    }
+}
+
+/* The rail's top band now has to match the header beside it, so the two
+   columns meet without a seam at the rail edge. */
+@media (min-width: 901px) {
+    body.app-shell .app-sidebar,
+    body.dashboard-page-theme .app-sidebar {
+        background: linear-gradient(
+            180deg,
+            #1c0509 0,
+            #2b0811 var(--header-h),
+            #48101a 55%,
+            #5d1422 80%,
+            #6d1220 100%
+        );
+    }
+}
+
+/* ============================================================
+   MANAGE USERS (admin/users.php)
+   Compact row actions on the light dashboard canvas, so a table
+   row never carries three full-size brand buttons.
+   ============================================================ */
+.users-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.users-actions .btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #dfe5ee;
+    color: #334155;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    box-shadow: none;
+}
+
+.users-actions .btn:hover {
+    background: #f8fafc;
+    border-color: var(--brand-line);
+    color: var(--brand);
+}
+
+.users-clear {
+    background: #ffffff;
+    border: 1px solid #dfe5ee;
+    color: #334155;
+    box-shadow: none;
+}
+
+.users-clear:hover {
+    border-color: var(--brand-line);
+    color: var(--brand);
+    background: #f8fafc;
+}
+
+/* ==========================================================================
+   Page flame
+   A click on a page link is carried on a short flame. The fire itself is
+   drawn on a canvas (assets/security.js): soft hot sprites rise from the
+   bottom edge, cool to red as they climb, and by the time the screen is full
+   the browser has already moved on. The arriving page comes out of the last
+   embers (inline hint in includes/header.php).
+   ========================================================================== */
+.page-burn {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    /* The floor of the fire: warm charcoal, never a flat orange card. */
+    background: radial-gradient(120% 90% at 50% 120%, #3a0e05 0%, #180807 42%, #070607 100%);
+    transition: opacity 0.42s ease, visibility 0.42s ease;
+}
+
+.page-burn-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Leaving: the layer fades in under the climbing flames. */
+.page-burn.is-burning {
+    visibility: visible;
+    animation: page-burn-in 0.62s linear forwards;
+}
+
+/* Arriving: the cover is already up, the embers die, then it lifts. */
+.page-burn.is-arriving {
+    visibility: visible;
+    opacity: 1;
+}
+
+@keyframes page-burn-in {
+    0% { opacity: 0; }
+    30% { opacity: 0.55; }
+    100% { opacity: 1; }
 }

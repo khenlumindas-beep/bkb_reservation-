@@ -29,3 +29,19 @@ Options -Indexes
     # Do not advertise the PHP version
     Header unset X-Powered-By
 </IfModule>
+
+# --- Handout 14.2 / 15: an address that is not a page shows this ---------
+# Every 404 in the site answers with the one sentence the handout names.
+ErrorDocument 404 "Page Not Found."
+
+RewriteEngine On
+
+# A .js or .css requested by a page carries a Referer; the same file typed
+# into the address bar does not. This blocks the honest typing case - a
+# script tag and a typed URL are otherwise the same request to the server
+# (the handout's "your call" on hiding JavaScript).
+RewriteCond %{HTTP_REFERER} ^$
+RewriteRule \.(js|css)$ - [R=404,L]
+
+# Folders that hold code or data are never pages.
+RewriteRule ^(database|vendor)/ - [R=404,L]

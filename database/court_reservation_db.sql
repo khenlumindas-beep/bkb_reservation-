@@ -161,7 +161,9 @@ CREATE TABLE `reservations` (
   `court_type` varchar(50) NOT NULL,
   `status` enum('Pending','Confirmed','Cancelled') DEFAULT 'Pending',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  `user_id` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_res_user` (`user_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -171,7 +173,7 @@ CREATE TABLE `reservations` (
 
 LOCK TABLES `reservations` WRITE;
 /*!40000 ALTER TABLE `reservations` DISABLE KEYS */;
-INSERT INTO `reservations` VALUES (2,'Demo Marco Santos','09182223333','2026-10-29','6:00 AM - 8:00 AM','Full Court','Confirmed','2026-11-07 02:51:38'),(3,'Demo Liza Mendoza','09193334444','2026-10-30','8:00 AM - 10:00 AM','Half Court','Confirmed','2026-11-07 02:51:38'),(4,'Demo Khen Admin','09171234567','2026-10-31','4:00 PM - 6:00 PM','Full Court','Cancelled','2026-11-07 02:51:38'),(5,'Demo Marco Santos','09182223333','2026-11-02','6:00 PM - 8:00 PM','Half Court','Confirmed','2026-11-07 02:51:38'),(6,'Demo Liza Mendoza','09193334444','2026-11-04','8:00 PM - 10:00 PM','Full Court','Pending','2026-11-07 02:51:38');
+INSERT INTO `reservations` VALUES (2,'Demo Marco Santos','09182223333','2026-10-29','6:00 AM - 8:00 AM','Full Court','Confirmed','2026-11-07 02:51:38','2026-9002'),(3,'Demo Liza Mendoza','09193334444','2026-10-30','8:00 AM - 10:00 AM','Half Court','Confirmed','2026-11-07 02:51:38','2026-9003'),(4,'Demo Khen Admin','09171234567','2026-10-31','4:00 PM - 6:00 PM','Full Court','Cancelled','2026-11-07 02:51:38','2026-9001'),(5,'Demo Marco Santos','09182223333','2026-11-02','6:00 PM - 8:00 PM','Half Court','Confirmed','2026-11-07 02:51:38','2026-9002'),(6,'Demo Liza Mendoza','09193334444','2026-11-04','8:00 PM - 10:00 PM','Full Court','Pending','2026-11-07 02:51:38','2026-9003');
 /*!40000 ALTER TABLE `reservations` ENABLE KEYS */;
 UNLOCK TABLES;
 

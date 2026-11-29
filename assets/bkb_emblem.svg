@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130" width="100%" height="100%">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2a0407"/>
+      <stop offset="40%" stop-color="#140203"/>
+      <stop offset="100%" stop-color="#080102"/>
+    </linearGradient>
+    <linearGradient id="shieldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e51926"/>
+      <stop offset="50%" stop-color="#800b12"/>
+      <stop offset="100%" stop-color="#e51926"/>
+    </linearGradient>
+    <linearGradient id="ballGrad" x1="20%" y1="20%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#ff7b2b"/>
+      <stop offset="50%" stop-color="#e84e0f"/>
+      <stop offset="100%" stop-color="#9e2900"/>
+    </linearGradient>
+    <filter id="redGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Wing / Flame Accents behind Shield -->
+  <path d="M42 32 L20 46 L38 52 L26 66 L44 68" fill="none" stroke="#e51926" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <path d="M118 32 L140 46 L122 52 L134 66 L116 68" fill="none" stroke="#e51926" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  
+  <!-- Shield Background -->
+  <path d="M80 18 L122 36 L114 86 L80 116 L46 86 L38 36 Z" fill="url(#shieldGrad)" stroke="url(#shieldBorder)" stroke-width="3.5" filter="url(#redGlow)"/>
+
+  <!-- Basketball -->
+  <g transform="translate(80, 52)">
+    <!-- Ball Circle -->
+    <circle cx="0" cy="0" r="26" fill="url(#ballGrad)" stroke="#1a0000" stroke-width="2"/>
+    <!-- Ball Lines -->
+    <path d="M -26 0 A 26 26 0 0 1 26 0" fill="none" stroke="#220000" stroke-width="2.2"/>
+    <path d="M 0 -26 A 26 26 0 0 1 0 26" fill="none" stroke="#220000" stroke-width="2.2"/>
+    <path d="M -18 -18 C -6 -8 -6 8 -18 18" fill="none" stroke="#220000" stroke-width="2.2"/>
+    <path d="M 18 -18 C 6 -8 6 8 18 18" fill="none" stroke="#220000" stroke-width="2.2"/>
+    <!-- Highlight -->
+    <ellipse cx="-8" cy="-12" rx="10" ry="5" fill="#ffffff" opacity="0.25" transform="rotate(-30, -8, -12)"/>
+  </g>
+
+  <!-- Basketball Net & Rim -->
+  <g transform="translate(80, 52)">
+    <!-- Rim -->
+    <ellipse cx="0" cy="18" rx="28" ry="5.5" fill="none" stroke="#e51926" stroke-width="4.5"/>
+    <ellipse cx="0" cy="18" rx="26" ry="4" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+    
+    <!-- Net Strings -->
+    <path d="
+      M -24 20 L -18 42 L -10 21 L 0 44 L 10 21 L 18 42 L 24 20
+      M -18 42 L -12 58 L 0 44 L 12 58 L 18 42
+      M -20 28 L 20 28
+      M -16 38 L 16 38
+      M -10 50 L 10 50
+      M -7 58 L 7 58
+    " fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+  </g>
+</svg>
+

@@ -1,7 +1,4 @@
-<IfModule mod_authz_core.c>
-    Require all denied
-</IfModule>
-<IfModule !mod_authz_core.c>
-    Order allow,deny
-    Deny from all
-</IfModule>
+# Handout 14.2 / 15: this folder holds the monitoring script and logs, not
+# pages. Opening it in a browser must show "Page Not Found."
+RewriteEngine On
+RewriteRule .* - [R=404,L]

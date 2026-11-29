@@ -29,6 +29,9 @@ function app_session_start(): void
         // Only tell people off for idling if they were actually signed in.
         if ($was_logged_in) {
             $_SESSION['flash_info'] = 'You were logged out because you were inactive.';
+            // The log-out notice gets the same ten-second life on the log-in
+            // screen whether the visitor ends the session or the idle timer does.
+            $_SESSION['ended_notice_stay'] = true;
         }
     }
     $_SESSION['last_activity'] = time();
@@ -184,12 +187,22 @@ function otp_create(PDO $pdo, string $userId, string $username, string $purpose,
          VALUES (?, ?, ?, 0, 0, ?)'
     )->execute([$userId, $purpose, password_hash($code, PASSWORD_DEFAULT), $expires]);
 
+    // Section 6.3: the email carries the system name and the purpose, in the
+    // wording the handout names for each of the three flows.
+    $otp_purposes = [
+        'register' => 'Verify your account',
+        'login'    => 'Your log-in code',
+        'reset'    => 'Password reset code',
+    ];
+    $otp_purpose_text = $otp_purposes[$purpose] ?? (ucfirst($purpose) . ' code');
+
     $body = "Hello {$username},\n\n"
-          . "Your " . $purpose . " code is: {$code}\n"
+          . "{$otp_purpose_text}\n"
+          . "Code: {$code}\n"
           . "It expires in " . OTP_EXPIRY_MINUTES . " minutes (" . date('g:i A', strtotime($expires)) . " PHT).\n\n"
           . "If you did not request this code, ignore this email and consider changing your password.\n\n"
           . APP_NAME . "\n" . app_url('auth/login.php');
-    send_app_mail($email, APP_NAME . ' - ' . ucfirst($purpose) . ' code', $body);
+    send_app_mail($email, APP_NAME . ' - ' . $otp_purpose_text, $body);
     log_event($pdo, 'OTP_SENT', $username, $userId, 'purpose=' . $purpose);
 
     return $code;
@@ -321,8 +334,14 @@ function apply_lockout(PDO $pdo, array $user): ?int
 
     $pdo->prepare('UPDATE users SET lockout_until = ? WHERE registration_id = ?')
         ->execute([$until, $user['registration_id']]);
-    log_event($pdo, 'LOCKOUT_TIER_' . $tier, $user['username'], $user['registration_id'], 'seconds=' . $seconds);
-    send_alert_email($pdo, $user, 'Failed sign-in attempts on your account', $failures);
+
+    // Tiers 1-3 are reached at failures 3, 6 and 9. Later failures keep the
+    // account in Tier 3, but 9.1 says the owner is warned once per tier, never
+    // once per attempt, so only the first arrival at each tier logs and mails.
+    if ($failures <= 9) {
+        log_event($pdo, 'LOCKOUT_TIER_' . $tier, $user['username'], $user['registration_id'], 'seconds=' . $seconds);
+        send_alert_email($pdo, $user, 'Failed sign-in attempts on your account', $failures);
+    }
 
     return $seconds;
 }

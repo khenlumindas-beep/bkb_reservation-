@@ -32,8 +32,24 @@ if (isset($_GET['username'])) {
 }
 
 $errors = [];
+
+/* One fixed-height error slot per field. The message appears inside a lane that
+   is already reserved, so showing or clearing it never changes the card height
+   (and never pops the page scrollbar in while the player types). */
+function field_error_slot(array $errors, string $key, ?string $fieldName = null): string
+{
+    $name = $fieldName ?? $key;
+    $message = $errors[$key] ?? '';
+    $html = '<div class="field-error-slot" data-error-for="' . esc($name) . '">';
+    if ($message !== '') {
+        $html .= '<div class="field-error">' . esc($message) . '</div>';
+    }
+    return $html . '</div>';
+}
+
 $values = [];
 $answers = [];
+$questions = [];
 $info = take_flash('info');
 $pending_id = $_SESSION['pending_verify_id'] ?? null;
 $step = $pending_id ? 'verify' : 'form';
@@ -41,7 +57,8 @@ $step = $pending_id ? 'verify' : 'form';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check()) {
         log_event($pdo, 'CSRF_REJECTED', '', null, 'registration form');
-        $errors['general'] = 'Your session expired. Please try again.';
+        // Same as the log-in form: no "session expired" alert, the form just
+        // comes back with a fresh token.
     } else {
         $action = $_POST['action'] ?? 'register';
 
@@ -115,6 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $password_confirm = $_POST['password_confirm'] ?? '';
             foreach ([1, 2, 3] as $slot) {
                 $answers['answer' . $slot] = trim($_POST['answer' . $slot] ?? '');
+                $questions['question' . $slot] = trim($_POST['question' . $slot] ?? '');
             }
 
             // Honeypot: bots fill hidden fields, humans never see them.
@@ -127,7 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $errors['registration_id'] = validate_id_number($values['registration_id']);
                 $errors['first_name'] = validate_name($values['first_name'], 'First Name');
-                $errors['middle_name'] = validate_name($values['middle_name'], 'Middle Name', false);
+                $errors['middle_name'] = validate_middle_name($values['middle_name']);
                 $errors['family_name'] = validate_name($values['family_name'], 'Family Name');
                 $errors['extension'] = validate_extension($values['extension']);
                 if ($errors['extension'] === null
@@ -154,11 +172,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors['skill_level'] = validate_skill_level($values['skill_level']);
                 $errors['emergency_contact'] = validate_emergency_contact($values['emergency_contact']);
                 $errors['gov_id'] = validate_gov_id($values['gov_id']);
+                // Three different questions, chosen by the account owner from the
+                // bank; the answer is checked only once its question is valid.
+                $chosen_questions = [];
                 foreach ([1, 2, 3] as $slot) {
-                    $errors['answer' . $slot] = validate_answer($answers['answer' . $slot], 'Security answer ' . $slot);
+                    $question_key = 'question' . $slot;
+                    $answer_key = 'answer' . $slot;
+                    $question = $questions[$question_key];
+                    if ($question === '') {
+                        $errors[$question_key] = 'Please choose a security question.';
+                    } elseif (!in_array($question, QUESTION_BANK, true)) {
+                        $errors[$question_key] = 'Please choose a question from the list.';
+                    } elseif (in_array($question, $chosen_questions, true)) {
+                        $errors[$question_key] = 'Please choose three different questions.';
+                    } else {
+                        $chosen_questions[$slot] = $question;
+                    }
+                    $errors[$answer_key] = validate_answer($answers[$answer_key], 'Security answer ' . $slot);
                 }
                 if (empty($_POST['consent'])) {
                     $errors['consent'] = 'You must agree to the Privacy Notice to register.';
+                }
+
+                // No field may carry two spaces in a row. The individual rules
+                // above already say so; this catch-all keeps a future text box
+                // from quietly losing the check. The two extension boxes are
+                // reported to the user as "extension", and Middle Name has its
+                // own double-space rule, so they are skipped here.
+                foreach (array_merge($values, $answers) as $key => $value) {
+                    if ($key === 'extension_choice' || $key === 'extension_other' || $key === 'middle_name') {
+                        continue;
+                    }
+                    if (is_string($value) && strpos($value, '  ') !== false && !isset($errors[$key])) {
+                        $errors[$key] = 'Double space is not allowed.';
+                    }
                 }
 
                 // Trim away nulls (valid fields).
@@ -217,17 +264,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             encrypt_field($values['gov_id']),
                         ]);
 
-                        // The three questions fixed by the seed (section 2.2);
-                        // every answer is kept as a one-way hash.
+                        // The three questions the account owner picked, with every
+                        // answer kept as a one-way hash.
                         $pdo->prepare(
                             "INSERT INTO security_questions
                              (registration_id, question1, answer1, question2, answer2, question3, answer3)
                              VALUES (?, ?, ?, ?, ?, ?, ?)"
                         )->execute([
                             $values['registration_id'],
-                            SEED_QUESTIONS[0], hash_answer($answers['answer1']),
-                            SEED_QUESTIONS[1], hash_answer($answers['answer2']),
-                            SEED_QUESTIONS[2], hash_answer($answers['answer3']),
+                            $questions['question1'], hash_answer($answers['answer1']),
+                            $questions['question2'], hash_answer($answers['answer2']),
+                            $questions['question3'], hash_answer($answers['answer3']),
                         ]);
 
                         $pdo->prepare('INSERT INTO password_history (user_id, password_hash) VALUES (?, ?)')
@@ -258,20 +305,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
  * validated by PHP; this map only decides which tab opens first.
  */
 $form_tabs = [
-    'details' => [
+    'personal' => [
         'registration_id', 'first_name', 'middle_name', 'family_name', 'extension', 'birthdate',
         'purok_street', 'barangay', 'municipal_city', 'province', 'country', 'zip_code',
         'jersey_number', 'skill_level', 'emergency_contact', 'gov_id',
     ],
-    'account' => [
+    'security' => [
         'email', 'username', 'password', 'password_confirm',
+        'question1', 'question2', 'question3',
         'answer1', 'answer2', 'answer3', 'consent', 'captcha',
     ],
 ];
 
 $tab_labels = [
-    'details' => 'Your Details',
-    'account' => 'Account & Security',
+    'personal' => 'Personal Details',
+    'security' => 'Account Security',
 ];
 
 $tab_errors = [];
@@ -284,7 +332,7 @@ foreach ($form_tabs as $tab => $fields) {
 }
 
 // Open the first tab that has an error, otherwise start at the beginning.
-$active_tab = 'details';
+$active_tab = 'personal';
 foreach (array_keys($form_tabs) as $tab) {
     if (!empty($tab_errors[$tab])) {
         $active_tab = $tab;
@@ -304,24 +352,47 @@ $tab_class = static function (string $tab) use ($active_tab, $tab_errors): strin
 };
 
 $page_css = '';
-// The form is laid out to fill the viewport, so the page itself never scrolls.
-$body_class = ($step === 'form') ? 'page-fit page-fit-register' : '';
+// The form is laid out in a landscape view to fill the viewport without vertical scrolling.
+$body_class = 'page-fit login-page-theme register-page-theme' . (($step === 'form') ? ' page-fit-register' : '');
 $page_title = 'Register - ' . APP_NAME;
 include __DIR__ . '/../includes/header.php';
 ?>
 <?php $wide = ($step === 'form'); ?>
-<main class="<?php echo $wide ? 'register-shell' : 'auth-shell'; ?>">
-    <div class="<?php echo $wide ? 'register-card auth-main' : 'auth-main'; ?>">
-    <header class="register-head">
-        <h1 class="auth-heading">Create your account</h1>
-        <p class="form-subtitle">All fields marked <span class="required-star">*</span> are required.</p>
-    </header>
+<main class="register-shell">
+    <div class="register-card auth-main<?php echo $wide ? ' register-card-landscape register-card-split' : ' register-card-compact'; ?>">
+        <?php if ($wide): ?>
+        <aside class="register-banner" aria-label="Registration highlights">
+            <div class="register-banner-slide is-active slide-arena-hero"></div>
+            <div class="register-banner-slide slide-arena-clean"></div>
+            <div class="register-banner-slide slide-arena-bg"></div>
+            <div class="register-banner-shade"></div>
+            <div class="register-banner-copy">
+                <strong>Join the roster.</strong>
+                <span>Verified player accounts only &mdash; that is what keeps the schedule honest.</span>
+                <div class="register-banner-dots" data-banner-dots>
+                    <button type="button" class="is-active" data-banner-dot="0" aria-label="Show banner 1"></button>
+                    <button type="button" data-banner-dot="1" aria-label="Show banner 2"></button>
+                    <button type="button" data-banner-dot="2" aria-label="Show banner 3"></button>
+                </div>
+            </div>
+        </aside>
+        <div class="register-panel">
+        <?php endif; ?>
+        <header class="register-landscape-header">
+            <a class="mockup-logo-link register-top-logo" href="<?php echo $base; ?>/index.php" title="Home">
+                <img src="<?php echo $base; ?>/assets/bkb_logo_hd.png" alt="BasketCourt Reservation" class="mockup-logo-img">
+            </a>
+            <div class="register-header-text">
+                <h1 class="auth-heading">Create your account</h1>
+                <p class="form-subtitle">All fields marked <span class="required-star">*</span> are required. Your details first, then your account.</p>
+            </div>
+        </header>
 
     <?php if (!empty($errors['general'])): ?>
-        <div class="card alert-card alert-card-error"><p><?php echo esc($errors['general']); ?></p></div>
+        <?php notice('error', $errors['general']); ?>
     <?php endif; ?>
     <?php if ($info): ?>
-        <div class="card alert-card alert-card-success"><p><?php echo esc($info); ?></p></div>
+        <?php notice('success', $info); ?>
     <?php endif; ?>
 
     <?php if ($step === 'done'): ?>
@@ -376,7 +447,8 @@ include __DIR__ . '/../includes/header.php';
                 <input type="text" name="website" tabindex="-1" autocomplete="off">
             </div>
 
-            <nav class="tab-bar" role="tablist" aria-label="Registration sections">
+            <!-- Feature Tabs Navigation Bar -->
+            <nav class="tab-bar tab-bar-landscape" role="tablist" aria-label="Registration feature sections">
                 <?php $tab_number = 0; foreach ($tab_labels as $tab => $label): $tab_number++; ?>
                     <button type="button" class="<?php echo $tab_class($tab); ?>" role="tab" data-tab="<?php echo $tab; ?>"
                             id="tabbtn-<?php echo $tab; ?>" aria-controls="tab-<?php echo $tab; ?>"
@@ -388,180 +460,227 @@ include __DIR__ . '/../includes/header.php';
             </nav>
 
             <div class="tab-panels">
-            <section class="tab-panel" id="tab-details" role="tabpanel" aria-labelledby="tabbtn-details" data-panel="details">
-                <div class="form-grid form-grid-details">
-                    <div class="form-group">
-                        <label>ID Number <span class="required-star required-star-blue">*</span> <em class="label-note">(Use your student ID number)</em></label>
-                        <input type="text" name="registration_id" placeholder="xxxx-xxxx" maxlength="9" value="<?php echo esc($values['registration_id'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['registration_id'])): ?><div class="field-error"><?php echo esc($errors['registration_id']); ?></div><?php endif; ?>
+            <!-- TAB 1: Personal Details Feature -->
+            <section class="tab-panel" id="tab-personal" role="tabpanel" aria-labelledby="tabbtn-personal" data-panel="personal" <?php echo $active_tab !== 'personal' ? 'hidden' : ''; ?>>
+                <div class="personal-form-stack">
+                    <!-- Row 1: ID Number alone on its own line -->
+                    <div class="form-grid-landscape form-grid-4col">
+                        <div class="form-group span-2">
+                            <label>ID Number <span class="required-star required-star-blue">*</span> <em class="label-note">(Student ID number)</em></label>
+                            <input type="text" name="registration_id" placeholder="xxxx-xxxx" maxlength="9" inputmode="numeric" value="<?php echo esc($values['registration_id'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'registration_id'); ?>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>First Name <span class="required-star">*</span></label>
-                        <input type="text" name="first_name" value="<?php echo esc($values['first_name'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['first_name'])): ?><div class="field-error"><?php echo esc($errors['first_name']); ?></div><?php endif; ?>
+
+                    <!-- Row 2: the four name fields side by side -->
+                    <div class="form-grid-landscape form-grid-4col">
+                        <div class="form-group">
+                            <label>First Name <span class="required-star">*</span></label>
+                            <input type="text" name="first_name" placeholder="Juan" value="<?php echo esc($values['first_name'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'first_name'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Middle Name <span class="optional-tag">(optional)</span></label>
+                            <input type="text" name="middle_name" placeholder="Santos" value="<?php echo esc($values['middle_name'] ?? ''); ?>">
+                            <?php echo field_error_slot($errors, 'middle_name'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Family Name <span class="required-star">*</span></label>
+                            <input type="text" name="family_name" placeholder="Dela Cruz" value="<?php echo esc($values['family_name'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'family_name'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Name Extension <span class="optional-tag">(optional)</span></label>
+                            <div class="extension-wrap">
+                                <select name="extension_choice">
+                                    <option value="">None</option>
+                                    <?php foreach (['Jr.', 'Sr.', 'Other'] as $ext_option): ?>
+                                        <option value="<?php echo esc($ext_option); ?>" <?php echo (($values['extension_choice'] ?? '') === $ext_option) ? 'selected' : ''; ?>><?php echo esc($ext_option); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <input type="text" name="extension_other" maxlength="5" placeholder="I, II, III"
+                                       value="<?php echo esc($values['extension_other'] ?? ''); ?>"
+                                       <?php echo (($values['extension_choice'] ?? '') === 'Other') ? '' : 'hidden'; ?>>
+                            </div>
+                            <?php echo field_error_slot($errors, 'extension', 'extension_other'); ?>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Middle Name <span class="optional-tag">optional</span></label>
-                        <input type="text" name="middle_name" value="<?php echo esc($values['middle_name'] ?? ''); ?>">
-                        <?php if (!empty($errors['middle_name'])): ?><div class="field-error"><?php echo esc($errors['middle_name']); ?></div><?php endif; ?>
+
+                    <!-- Row 3: birthdate and the age it gives -->
+                    <div class="form-grid-landscape form-grid-4col">
+                        <div class="form-group">
+                            <label>Birthdate <span class="required-star">*</span></label>
+                            <input type="date" id="birthdate" name="birthdate" value="<?php echo esc($values['birthdate'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'birthdate'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="text" id="age_display" value="" readonly>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Family Name <span class="required-star">*</span></label>
-                        <input type="text" name="family_name" value="<?php echo esc($values['family_name'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['family_name'])): ?><div class="field-error"><?php echo esc($errors['family_name']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Name Extension <span class="optional-tag">optional</span></label>
-                        <select name="extension_choice">
-                            <option value="">None</option>
-                            <?php foreach (['Jr.', 'Sr.', 'Other'] as $ext_option): ?>
-                                <option value="<?php echo esc($ext_option); ?>" <?php echo (($values['extension_choice'] ?? '') === $ext_option) ? 'selected' : ''; ?>><?php echo esc($ext_option); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <input type="text" name="extension_other" maxlength="5" placeholder="I, II, III, IV, IX, X"
-                               value="<?php echo esc($values['extension_other'] ?? ''); ?>"
-                               <?php echo (($values['extension_choice'] ?? '') === 'Other') ? '' : 'hidden'; ?>>
-                        <?php if (!empty($errors['extension'])): ?><div class="field-error"><?php echo esc($errors['extension']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Birthdate <span class="required-star">*</span></label>
-                        <input type="date" id="birthdate" name="birthdate" value="<?php echo esc($values['birthdate'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['birthdate'])): ?><div class="field-error"><?php echo esc($errors['birthdate']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Age (calculated)</label>
-                        <input type="text" id="age_display" value="" readonly>
-                    </div>
-                    <div class="form-group">
-                        <label>Purok / Street <span class="required-star">*</span></label>
-                        <input type="text" name="purok_street" value="<?php echo esc($values['purok_street'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['purok_street'])): ?><div class="field-error"><?php echo esc($errors['purok_street']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Barangay <span class="required-star">*</span></label>
-                        <input type="text" name="barangay" value="<?php echo esc($values['barangay'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['barangay'])): ?><div class="field-error"><?php echo esc($errors['barangay']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Municipality / City <span class="required-star">*</span></label>
-                        <input type="text" name="municipal_city" value="<?php echo esc($values['municipal_city'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['municipal_city'])): ?><div class="field-error"><?php echo esc($errors['municipal_city']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Province <span class="required-star">*</span></label>
-                        <input type="text" name="province" value="<?php echo esc($values['province'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['province'])): ?><div class="field-error"><?php echo esc($errors['province']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Country <span class="required-star">*</span></label>
-                        <input type="text" name="country" value="<?php echo esc($values['country'] ?? 'Philippines'); ?>" required>
-                        <?php if (!empty($errors['country'])): ?><div class="field-error"><?php echo esc($errors['country']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>ZIP Code <span class="required-star">*</span></label>
-                        <input type="text" name="zip_code" inputmode="numeric" maxlength="4" value="<?php echo esc($values['zip_code'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['zip_code'])): ?><div class="field-error"><?php echo esc($errors['zip_code']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Jersey Number <span class="required-star">*</span></label>
-                        <input type="text" name="jersey_number" inputmode="numeric" maxlength="2" value="<?php echo esc($values['jersey_number'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['jersey_number'])): ?><div class="field-error"><?php echo esc($errors['jersey_number']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Skill Level <span class="required-star">*</span></label>
-                        <select name="skill_level" required>
-                            <option value="">Choose your level</option>
-                            <?php foreach (SKILL_LEVELS as $level): ?>
-                                <option value="<?php echo esc($level); ?>"<?php echo ($values['skill_level'] ?? '') === $level ? ' selected' : ''; ?>><?php echo esc($level); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <?php if (!empty($errors['skill_level'])): ?><div class="field-error"><?php echo esc($errors['skill_level']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Emergency Contact Number <span class="required-star">*</span></label>
-                        <input type="text" name="emergency_contact" inputmode="numeric" maxlength="11" placeholder="09xxxxxxxxx" value="<?php echo esc($values['emergency_contact'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['emergency_contact'])): ?><div class="field-error"><?php echo esc($errors['emergency_contact']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Government ID <span class="required-star">*</span></label>
-                        <input type="text" name="gov_id" placeholder="xxxx-xxxx-xxxx" maxlength="14" value="<?php echo esc($values['gov_id'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['gov_id'])): ?><div class="field-error"><?php echo esc($errors['gov_id']); ?></div><?php endif; ?>
+
+                    <!-- Address, then the player/system fields -->
+                    <div class="form-grid-landscape form-grid-4col">
+                        <div class="form-group">
+                            <label>Purok / Street <span class="required-star">*</span></label>
+                            <input type="text" name="purok_street" placeholder="Purok 1, Mabini Street" value="<?php echo esc($values['purok_street'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'purok_street'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Barangay <span class="required-star">*</span></label>
+                            <input type="text" name="barangay" placeholder="Barangay name" value="<?php echo esc($values['barangay'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'barangay'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Municipality / City <span class="required-star">*</span></label>
+                            <input type="text" name="municipal_city" placeholder="Davao City" value="<?php echo esc($values['municipal_city'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'municipal_city'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Province <span class="required-star">*</span></label>
+                            <input type="text" name="province" placeholder="Davao del Sur" value="<?php echo esc($values['province'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'province'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Country <span class="required-star">*</span></label>
+                            <input type="text" name="country" placeholder="Philippines" value="<?php echo esc($values['country'] ?? 'Philippines'); ?>" required>
+                            <?php echo field_error_slot($errors, 'country'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>ZIP Code <span class="required-star">*</span></label>
+                            <input type="text" name="zip_code" inputmode="numeric" maxlength="4" placeholder="8000" value="<?php echo esc($values['zip_code'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'zip_code'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Jersey Number <span class="required-star">*</span></label>
+                            <input type="text" name="jersey_number" inputmode="numeric" maxlength="2" placeholder="00-99" value="<?php echo esc($values['jersey_number'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'jersey_number'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Skill Level <span class="required-star">*</span></label>
+                            <select name="skill_level" required>
+                                <option value="">Choose your level</option>
+                                <?php foreach (SKILL_LEVELS as $level): ?>
+                                    <option value="<?php echo esc($level); ?>"<?php echo ($values['skill_level'] ?? '') === $level ? ' selected' : ''; ?>><?php echo esc($level); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <?php echo field_error_slot($errors, 'skill_level'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Emergency Contact Number <span class="required-star">*</span></label>
+                            <input type="text" name="emergency_contact" inputmode="numeric" maxlength="11" placeholder="09xxxxxxxxx" value="<?php echo esc($values['emergency_contact'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'emergency_contact'); ?>
+                        </div>
+                        <div class="form-group">
+                            <label>Government ID <span class="required-star">*</span></label>
+                            <input type="text" name="gov_id" placeholder="xxxx-xxxx-xxxx" maxlength="14" value="<?php echo esc($values['gov_id'] ?? ''); ?>" required>
+                            <?php echo field_error_slot($errors, 'gov_id'); ?>
+                        </div>
                     </div>
                 </div>
-                <div class="tab-nav">
-                    <button type="button" class="btn" data-tab-next>Continue</button>
+                <div class="tab-nav tab-nav-landscape">
+                    <button type="button" class="btn" data-tab-next>Continue &rarr;</button>
                 </div>
             </section>
 
-            <section class="tab-panel" id="tab-account" role="tabpanel" aria-labelledby="tabbtn-account" data-panel="account">
-                <div class="form-grid form-grid-details">
-                    <div class="form-group">
-                        <label>Email <span class="required-star">*</span></label>
-                        <input type="email" name="email" value="<?php echo esc($values['email'] ?? ''); ?>" required>
-                        <?php if (!empty($errors['email'])): ?><div class="field-error"><?php echo esc($errors['email']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Username <span class="required-star">*</span></label>
-                        <input type="text" name="username" value="<?php echo esc($values['username'] ?? ''); ?>" required>
-                        <div class="field-hint"><?php echo MIN_USERNAME_LENGTH; ?>&ndash;<?php echo MAX_USERNAME_LENGTH; ?> characters, starts with a letter.</div>
-                        <?php if (!empty($errors['username'])): ?><div class="field-error"><?php echo esc($errors['username']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Password <span class="required-star">*</span></label>
-                        <input type="password" id="password" name="password" data-min="<?php echo MIN_PASSWORD_LENGTH; ?>" required>
-                        <div class="strength-meter" id="strengthMeter"></div>
-                        <?php if (!empty($errors['password'])): ?><div class="field-error"><?php echo esc($errors['password']); ?></div><?php endif; ?>
-                    </div>
-                    <div class="form-group">
-                        <label>Re-enter Password <span class="required-star">*</span></label>
-                        <input type="password" name="password_confirm" required>
-                        <?php if (!empty($errors['password_confirm'])): ?><div class="field-error"><?php echo esc($errors['password_confirm']); ?></div><?php endif; ?>
-                    </div>
-                </div>
-
-                <div class="form-grid form-grid-details security-questions">
-                    <?php foreach (SEED_QUESTIONS as $slot => $question): $key = 'answer' . ($slot + 1); ?>
-                        <div class="form-group">
-                            <label for="<?php echo $key; ?>"><?php echo esc($question); ?> <span class="required-star">*</span></label>
-                            <input type="text" id="<?php echo $key; ?>" name="<?php echo $key; ?>" maxlength="50"
-                                   autocomplete="off" value="<?php echo esc($answers[$key] ?? ''); ?>" required>
-                            <?php if (!empty($errors[$key])): ?><div class="field-error"><?php echo esc($errors[$key]); ?></div><?php endif; ?>
+            <!-- TAB 2: Account Security Feature -->
+            <section class="tab-panel" id="tab-security" role="tabpanel" aria-labelledby="tabbtn-security" data-panel="security" <?php echo $active_tab !== 'security' ? 'hidden' : ''; ?>>
+                <div class="security-top">
+                    <h3 class="form-subcol-title">Account Credentials</h3>
+                    <div class="form-grid-landscape form-grid-4col account-grid">
+                            <div class="form-group">
+                                <label>Email <span class="required-star">*</span></label>
+                                <input type="email" name="email" placeholder="juan.delacruz@gmail.com" value="<?php echo esc($values['email'] ?? ''); ?>" required>
+                                <?php echo field_error_slot($errors, 'email'); ?>
+                            </div>
+                            <div class="form-group">
+                                <label>Username <span class="required-star">*</span></label>
+                                <input type="text" name="username" placeholder="juandelacruz23" value="<?php echo esc($values['username'] ?? ''); ?>" required>
+                                <div class="field-hint"><?php echo MIN_USERNAME_LENGTH; ?>&ndash;<?php echo MAX_USERNAME_LENGTH; ?> chars, starts with a letter.</div>
+                                <?php echo field_error_slot($errors, 'username'); ?>
+                            </div>
+                            <div class="form-group">
+                                <label>Password <span class="required-star">*</span></label>
+                                <div class="password-wrap">
+                                    <input type="password" id="password" name="password" placeholder="At least 8 characters" data-min="<?php echo MIN_PASSWORD_LENGTH; ?>" required>
+                                    <button type="button" class="toggle-password" data-target="password" aria-label="Show password">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                                <div class="strength-meter" id="strengthMeter"></div>
+                                <?php echo field_error_slot($errors, 'password'); ?>
+                            </div>
+                            <div class="form-group">
+                                <label>Re-enter Password <span class="required-star">*</span></label>
+                                <div class="password-wrap">
+                                    <input type="password" id="password_confirm" name="password_confirm" placeholder="Re-type your password" required>
+                                    <button type="button" class="toggle-password" data-target="password_confirm" aria-label="Show password">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                                <?php echo field_error_slot($errors, 'password_confirm'); ?>
+                            </div>
                         </div>
-                    <?php endforeach; ?>
                 </div>
-                <p class="field-hint">Security answers: 2&ndash;50 characters, letters and spaces only. Stored as one-way hashes.</p>
-
-                <div class="finish-bottom">
-                    <div class="form-group">
-                        <div class="check-row">
-                            <input type="checkbox" name="consent" value="1" <?php echo !empty($_POST['consent']) ? 'checked' : ''; ?>>
-                            <label>I have read the <a href="<?php echo $base; ?>/privacy.php" target="_blank" rel="noopener">Privacy Notice</a> and agree to the collection and processing of my personal data in accordance with the Data Privacy Act of 2012 (RA 10173). <span class="required-star">*</span></label>
+                <h3 class="form-subcol-title security-questions-title">Security Recovery Questions</h3>
+                <div class="security-questions-landscape questions-row">
+                            <?php foreach ([1, 2, 3] as $slot):
+                                $question_key = 'question' . $slot;
+                                $answer_key = 'answer' . $slot;
+                            ?>
+                                <div class="form-group form-group-compact">
+                                    <label for="<?php echo $question_key; ?>">Question <?php echo $slot; ?> <span class="required-star">*</span></label>
+                                    <select id="<?php echo $question_key; ?>" name="<?php echo $question_key; ?>" required>
+                                        <option value="">Choose a question</option>
+                                        <?php foreach (QUESTION_BANK as $bank_question): ?>
+                                            <option value="<?php echo esc($bank_question); ?>" <?php echo (($questions[$question_key] ?? '') === $bank_question) ? 'selected' : ''; ?>><?php echo esc($bank_question); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <?php echo field_error_slot($errors, $question_key); ?>
+                                    <input type="text" id="<?php echo $answer_key; ?>" name="<?php echo $answer_key; ?>" maxlength="50"
+                                           aria-label="Answer to question <?php echo $slot; ?>" placeholder="Your answer"
+                                           autocomplete="off" value="<?php echo esc($answers[$answer_key] ?? ''); ?>" required>
+                                    <?php echo field_error_slot($errors, $answer_key); ?>
+                                </div>
+                            <?php endforeach; ?>
                         </div>
-                        <?php if (!empty($errors['consent'])): ?><div class="field-error"><?php echo esc($errors['consent']); ?></div><?php endif; ?>
+
+                <!-- Bottom Horizontal Finish Bar: Consent, CAPTCHA, Buttons -->
+                <div class="finish-landscape-bar">
+                    <div class="finish-left">
+                        <div class="consent-field">
+                            <div class="check-row">
+                                <input type="checkbox" name="consent" id="consent" value="1" <?php echo !empty($_POST['consent']) ? 'checked' : ''; ?>>
+                                <label for="consent">I have read the <a href="<?php echo $base; ?>/privacy.php" target="_blank" rel="noopener">Privacy Notice</a> and agree to the collection and processing of my personal data in accordance with the Data Privacy Act of 2012 (RA 10173).&nbsp;<span class="required-star">*</span></label>
+                            </div>
+                            <?php echo field_error_slot($errors, 'consent'); ?>
+                        </div>
+
+                        <div class="captcha-landscape-row">
+                            <div class="captcha-row">
+                                <img src="<?php echo $base; ?>/auth/captcha_image.php?t=<?php echo uniqid(); ?>"
+                                     alt="CAPTCHA image" class="captcha-img" data-captcha>
+                                <button type="button" class="captcha-refresh" data-captcha-refresh>New code</button>
+                            </div>
+                            <input type="text" name="captcha" maxlength="6" autocomplete="off"
+                                   autocapitalize="characters" spellcheck="false"
+                                   placeholder="Type the code" required class="captcha-input-compact">
+                            <?php echo field_error_slot($errors, 'captcha'); ?>
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label>CAPTCHA <span class="required-star">*</span></label>
-                        <div class="captcha-row">
-                            <img src="<?php echo $base; ?>/auth/captcha_image.php?t=<?php echo uniqid(); ?>"
-                                 alt="CAPTCHA image" class="captcha-img" data-captcha>
-                            <button type="button" class="captcha-refresh" data-captcha-refresh>New code</button>
-                        </div>
-                        <input type="text" name="captcha" maxlength="6" autocomplete="off"
-                               autocapitalize="characters" spellcheck="false"
-                               placeholder="Type the characters shown" required>
-                        <?php if (!empty($errors['captcha'])): ?><div class="field-error"><?php echo esc($errors['captcha']); ?></div><?php endif; ?>
+                    <div class="tab-nav tab-nav-landscape">
+                        <button type="button" class="btn btn-secondary" data-tab-prev>&larr; Back</button>
+                        <button type="submit" class="btn btn-lg">Register</button>
                     </div>
-                </div>
-
-                <div class="tab-nav">
-                    <button type="button" class="btn btn-secondary" data-tab-prev>Back</button>
-                    <button type="submit" class="btn btn-lg">Register</button>
                 </div>
             </section>
             </div>
         </form>
         <p class="form-note form-note-center">Already have an account? <a class="link-primary" href="login.php">Log in</a></p>
+    <?php endif; ?>
+    <?php if ($wide): ?>
+        </div>
     <?php endif; ?>
     </div>
     <?php if (!$wide): ?>

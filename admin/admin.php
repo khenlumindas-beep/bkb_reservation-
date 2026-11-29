@@ -112,12 +112,13 @@ $court_types = [
 $statuses = ['Pending', 'Confirmed', 'Cancelled'];
 
 $page_title = ($editing === null ? 'Reservations' : 'Edit Reservation') . ' - ' . APP_NAME;
+$show_sidebar = true;
 include '../includes/header.php';
 ?>
 
 <?php if ($editing === null): ?>
 
-<main class="container">
+<main class="app-main">
     <section class="page-hero">
         <h1>Court Reservations</h1>
         <p>Every booking on the schedule. Edit or remove a record as needed.</p>
@@ -146,8 +147,8 @@ include '../includes/header.php';
                             <td><?php echo htmlspecialchars($row['time_slot']); ?></td>
                             <td><?php echo htmlspecialchars($row['court_type']); ?></td>
                             <td>
-                                <span class="status-badge status-<?php echo strtolower($row['status']); ?>">
-                                    <?php echo $row['status']; ?>
+                                <span class="status-badge status-<?php echo esc(strtolower($row['status'])); ?>">
+                                    <?php echo esc($row['status']); ?>
                                 </span>
                             </td>
                             <td class="actions">
@@ -177,16 +178,14 @@ include '../includes/header.php';
 
 <?php else: ?>
 
-<main class="container">
+<main class="app-main">
     <section class="page-hero">
         <h1>Edit Reservation</h1>
         <p>Update the details for booking #<?php echo (int) $edit_id; ?>.</p>
     </section>
 
     <?php if ($message !== ''): ?>
-        <div class="card alert-card alert-card-error">
-            <p><?php echo esc($message); ?></p>
-        </div>
+        <?php notice('error', $message); ?>
     <?php endif; ?>
 
     <section class="card">

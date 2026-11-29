@@ -1,3 +1,6 @@
+<?php if (!empty($show_sidebar)): ?>
+    </div><!-- /.app-body -->
+<?php endif; ?>
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-brand">
@@ -17,6 +20,6 @@
         </div>
     </footer>
 </div>
-<script src="<?php echo $base; ?>/assets/main.js"></script>
+<script src="<?php echo $base; ?>/assets/main.js?v=<?php echo @filemtime(dirname(__DIR__) . '/assets/main.js') ?: 1; ?>"></script>
 </body>
 </html>

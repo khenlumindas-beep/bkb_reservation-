@@ -1,7 +1,4 @@
-<IfModule mod_authz_core.c>
-    Require all denied
-</IfModule>
-<IfModule !mod_authz_core.c>
-    Order allow,deny
-    Deny from all
-</IfModule>
+# Handout 14.2 / 15: the log files are never pages. Opening the folder or a
+# file in it must show "Page Not Found."
+RewriteEngine On
+RewriteRule .* - [R=404,L]

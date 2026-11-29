@@ -6,7 +6,7 @@
  */
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
-    exit('Page Not Found');
+    exit('Page Not Found.');
 }
 
 require_once __DIR__ . '/../includes/database.php';

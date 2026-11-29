@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" fill="none" opacity="0.35">
+  <!-- Basketball hoop outline -->
+  <path d="M140 30 H180 V70 H140 Z" stroke="#ffffff" stroke-width="2" opacity="0.3"/>
+  <ellipse cx="160" cy="70" rx="18" ry="4" stroke="#e51926" stroke-width="2.5"/>
+  <path d="M144 72 L150 95 L160 74 L170 95 L176 72" stroke="#ffffff" stroke-width="1.2" opacity="0.4"/>
+  
+  <!-- Basketball in hand -->
+  <circle cx="152" cy="22" r="12" fill="#e51926" opacity="0.8"/>
+  <circle cx="152" cy="22" r="12" stroke="#ffffff" stroke-width="1" opacity="0.5"/>
+
+  <!-- Dunking Player Silhouette -->
+  <path d="
+    M 95 108 
+    C 92 100, 88 90, 85 82
+    C 85 75, 90 70, 96 68
+    C 100 66, 105 68, 108 72
+    C 112 76, 115 82, 118 90
+    L 132 55 L 146 32 L 140 28 L 126 50
+    L 110 80
+    L 82 52 L 72 44 L 66 50 L 76 65
+    L 88 95
+    C 86 105, 84 120, 85 135
+    L 65 170 L 52 205 L 62 210 L 75 178
+    L 94 148
+    L 112 185 L 122 225 L 134 220 L 122 175
+    L 104 138
+    Z
+  " fill="#ffffff"/>
+  <!-- Head -->
+  <circle cx="102" cy="56" r="10" fill="#ffffff"/>
+</svg>
+

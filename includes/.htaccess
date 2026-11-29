@@ -1,7 +1,4 @@
-<IfModule mod_authz_core.c>
-    Require all denied
-</IfModule>
-<IfModule !mod_authz_core.c>
-    Order allow,deny
-    Deny from all
-</IfModule>
+# Handout 14.2 / 15: this folder holds code, not pages. A request that
+# reaches the browser gets the site's one answer for a blocked address.
+RewriteEngine On
+RewriteRule .* - [R=404,L]

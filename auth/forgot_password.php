@@ -22,7 +22,7 @@ require_once __DIR__ . '/../includes/validation.php';
  */
 function reset_decoy_questions(): array
 {
-    return [1 => SEED_QUESTIONS[0], 2 => SEED_QUESTIONS[1], 3 => SEED_QUESTIONS[2]];
+    return DECOY_QUESTIONS;
 }
 app_session_start();
 send_security_headers();
@@ -148,6 +148,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $error = 'The answer is incorrect.';
                         }
                     } else {
+                        // A correct answer proves the account owner is present, so
+                        // the sign-in failure count (shared with the log-in form)
+                        // starts again from zero instead of carrying the old
+                        // attempts into the next step.
+                        reset_lockout($pdo, $user['registration_id']);
                         otp_create($pdo, $user['registration_id'], $user['username'], 'reset', $user['email']);
                         $_SESSION['reset_stage'] = 'otp';
                         otp_resend_reset();
@@ -271,128 +276,172 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $page_css = '';
 $page_title = ($stage === 'change' ? 'Change Password' : 'Forgot Password') . ' - ' . APP_NAME;
+// Same standard screen as the log-in page, minus the branding: one narrow
+// card. forgot-page-theme tightens it enough to fit a single screen.
+$body_class = 'page-fit login-page-theme forgot-page-theme';
 include __DIR__ . '/../includes/header.php';
 ?>
-<main class="auth-shell">
-    <div class="auth-main">
-    <h1 class="auth-heading"><?php echo $stage === 'change' ? 'Change Password' : 'Forgot Password'; ?></h1>
+<main class="login-stage">
+    <section class="login-card forgot-card">
+        <?php /* The reset flow keeps the standard shape: one narrow card, a
+                 heading, the field and one action (the same simple path
+                 people know from any big site). */ ?>
+        <div class="login-form-col">
+                <h2 class="otp-heading"><?php echo $stage === 'change' ? 'Change password' : 'Forgot password'; ?></h2>
 
-    <?php if ($error !== ''): ?>
-        <div class="card alert-card alert-card-error"><p><?php echo esc($error); ?></p></div>
-    <?php endif; ?>
-    <?php if ($info): ?>
-        <div class="card alert-card alert-card-success"><p><?php echo esc($info); ?></p></div>
-    <?php endif; ?>
-
-    <section class="card">
-        <?php if ($stage === 'identify'): ?>
-            <p class="form-subtitle">Enter your username and solve the CAPTCHA.</p>
-            <form method="post" action="forgot_password.php" novalidate>
-                <?php echo csrf_field(); ?>
-                <input type="hidden" name="action" value="identify">
-                <div class="form-group">
-                    <label>Username <span class="required-star">*</span></label>
-                    <input type="text" name="username" required>
-                </div>
-                <div class="form-group">
-                    <label>CAPTCHA <span class="required-star">*</span></label>
-                    <div class="captcha-row">
-                        <img src="<?php echo $base; ?>/auth/captcha_image.php?t=<?php echo uniqid(); ?>"
-                             alt="CAPTCHA image" class="captcha-img" data-captcha>
-                        <button type="button" class="captcha-refresh" data-captcha-refresh>New code</button>
-                    </div>
-                    <input type="text" name="captcha" maxlength="6" autocomplete="off"
-                           autocapitalize="characters" spellcheck="false"
-                           placeholder="Type the characters shown" required>
-                </div>
-                <button type="submit" class="btn">Continue</button>
-            </form>
-
-        <?php elseif ($stage === 'questions'): ?>
-            <p class="form-subtitle"><?php echo count($reset_questions) === 1 ? 'Answer your security question.' : 'Choose one of your security questions and answer it.'; ?></p>
-            <form method="post" action="forgot_password.php" novalidate>
-                <?php echo csrf_field(); ?>
-                <input type="hidden" name="action" value="questions">
-                <?php if (count($reset_questions) === 1): ?>
-                    <?php $only = array_key_first($reset_questions); ?>
-                    <div class="question-block">
-                        <div class="field-label"><?php echo esc($reset_questions[$only]); ?></div>
-                        <input type="hidden" name="question_index" value="<?php echo (int) $only; ?>">
-                    </div>
-                <?php else: ?>
-                    <?php $checked = true; foreach ($reset_questions as $slot => $question): ?>
-                        <div class="question-block">
-                            <label class="check-row">
-                                <input type="radio" name="question_index" value="<?php echo (int) $slot; ?>" <?php echo $checked ? 'checked' : ''; ?>>
-                                <span><?php echo esc($question); ?></span>
-                            </label>
-                        </div>
-                    <?php $checked = false; endforeach; ?>
+                <?php /* The message sits directly under the heading, and the line
+                         that follows reads on from it instead of being pushed
+                         down and away. */ ?>
+                <?php if ($error !== ''): ?>
+                    <?php notice('error', $error); ?>
                 <?php endif; ?>
-                <div class="form-group">
-                    <label>Your Answer <span class="required-star">*</span></label>
-                    <input type="text" name="answer" required>
-                </div>
-                <div class="form-group">
-                    <label>Re-enter Answer <span class="required-star">*</span></label>
-                    <input type="text" name="answer_confirm" required>
-                </div>
-                <button type="submit" class="btn">Verify answer</button>
-            </form>
+                <?php if ($info): ?>
+                    <?php notice('success', $info); ?>
+                <?php endif; ?>
 
-        <?php elseif ($stage === 'otp'): ?>
-            <p class="form-subtitle">Enter the 6-digit code sent to your email. It expires in <?php echo OTP_EXPIRY_MINUTES; ?> minutes.</p>
-            <form method="post" action="forgot_password.php">
-                <?php echo csrf_field(); ?>
-                <input type="hidden" name="action" value="otp">
-                <div class="form-group">
-                    <label>Reset code <span class="required-star">*</span></label>
-                    <input type="text" name="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
-                </div>
-                <button type="submit" class="btn">Verify code</button>
-            </form>
-            <form method="post" action="forgot_password.php" class="auth-actions">
-                <?php echo csrf_field(); ?>
-                <input type="hidden" name="action" value="resend">
-                <?php $resend_gate = otp_resend_state(); ?>
-                <button type="submit" class="btn btn-secondary" data-resend
-                        data-wait="<?php echo $resend_gate['wait']; ?>" data-resend-label="Resend code"
-                        <?php echo $resend_gate['left'] <= 0 ? 'disabled' : ''; ?>>Resend code</button>
-            </form>
-            <p class="field-hint">The code expires in <?php echo OTP_EXPIRY_MINUTES; ?> minutes. One resend every minute, up to three per 15 minutes.</p>
+                <?php if ($stage === 'identify'): ?>
+                    <p class="login-sub">Enter your username and solve the CAPTCHA. We will verify it is really you.</p>
+                <?php elseif ($stage === 'questions'): ?>
+                    <p class="login-sub"><?php echo count($reset_questions) === 1 ? 'Answer your security question.' : 'Choose and answer one of your security questions.'; ?></p>
+                <?php elseif ($stage === 'otp'): ?>
+                    <p class="login-sub">Enter the 6-digit code we sent to finish resetting your password.</p>
+                <?php else: ?>
+                    <p class="login-sub">Choose a new password. Weak passwords are not accepted.</p>
+                <?php endif; ?>
 
-        <?php else: ?>
-            <p class="form-subtitle">Choose a new password. Weak passwords are not accepted.</p>
-            <form method="post" action="forgot_password.php" novalidate>
-                <?php echo csrf_field(); ?>
-                <input type="hidden" name="action" value="change">
-                <div class="form-group">
-                    <label>Enter Password <span class="required-star">*</span></label>
-                    <input type="password" id="password" name="password" data-min="<?php echo MIN_PASSWORD_LENGTH; ?>" required>
-                    <div class="strength-meter" id="strengthMeter"></div>
-                    <div class="field-hint"><?php echo MIN_PASSWORD_LENGTH; ?>&ndash;64 characters, with letters and numbers.</div>
-                </div>
-                <div class="form-group">
-                    <label>Re-enter Password <span class="required-star">*</span></label>
-                    <input type="password" name="password_confirm" required>
-                </div>
-                <button type="submit" class="btn">Change Password</button>
-            </form>
-        <?php endif; ?>
+                <?php if ($stage === 'identify'): ?>
+                    <form method="post" action="forgot_password.php" novalidate>
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="action" value="identify">
+                        <div class="login-field">
+                            <label class="login-label sr-only" for="username">Username</label>
+                            <div class="login-control capsule-control">
+                                <span class="login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span>
+                                <input class="field-input capsule-input" type="text" id="username" name="username" maxlength="<?php echo MAX_USERNAME_LENGTH; ?>" autocomplete="username" placeholder="Username" required>
+                            </div>
+                        </div>
+                        <div class="login-field">
+                            <label class="login-label sr-only" for="captcha">Security check</label>
+                            <div class="captcha-row">
+                                <img src="<?php echo $base; ?>/auth/captcha_image.php?t=<?php echo uniqid(); ?>"
+                                     alt="CAPTCHA image" class="captcha-img" data-captcha>
+                                <button type="button" class="captcha-refresh capsule-refresh" data-captcha-refresh>New code</button>
+                            </div>
+                            <div class="login-control capsule-control">
+                                <span class="login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4 3 7.4 7 9 4-1.6 7-5 7-9V6z"/><path d="m9.5 12 1.8 1.8 3.4-3.6"/></svg></span>
+                                <input class="field-input capsule-input" type="text" id="captcha" name="captcha" maxlength="6"
+                                       autocomplete="off" autocapitalize="characters" spellcheck="false"
+                                       placeholder="Security check" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="login-submit capsule-btn">Continue</button>
+                    </form>
 
-        <p class="form-note form-note-center"><a class="link-primary" href="login.php"><?php echo $stage === 'change' ? 'Cancel' : 'Back to log-in'; ?></a></p>
-    </section>
-    </div>
-    <aside class="auth-aside" aria-hidden="true">
-        <div class="auth-aside-text">
-            <?php if ($stage === 'change'): ?>
-                <strong>Set a strong password.</strong>
-                <span>Pick something long and unique. Reusing a recent password is blocked.</span>
-            <?php else: ?>
-                <strong>Get back on the court.</strong>
-                <span>Answer your security question and we will verify it is really you.</span>
-            <?php endif; ?>
+                <?php elseif ($stage === 'questions'): ?>
+                    <form method="post" action="forgot_password.php" novalidate>
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="action" value="questions">
+                        <?php if (count($reset_questions) === 1): ?>
+                            <?php $only = array_key_first($reset_questions); ?>
+                            <div class="login-question">
+                                <span class="login-question-label">Security question</span>
+                                <p><?php echo esc($reset_questions[$only]); ?></p>
+                            </div>
+                            <input type="hidden" name="question_index" value="<?php echo (int) $only; ?>">
+                        <?php else: ?>
+                            <?php /* One dropdown instead of three cards, so the whole step
+                                       stays on one screen without scrolling. */ ?>
+                            <div class="login-field">
+                                <label class="login-label sr-only" for="question_index">Security question</label>
+                                <select id="question_index" name="question_index" required>
+                                    <?php $first_option = true; foreach ($reset_questions as $slot => $question): ?>
+                                        <option value="<?php echo (int) $slot; ?>" <?php echo $first_option ? 'selected' : ''; ?>><?php echo esc($question); ?></option>
+                                    <?php $first_option = false; endforeach; ?>
+                                </select>
+                            </div>
+                        <?php endif; ?>
+                        <?php /* Answers are typed into masked capsule fields (only the
+                                   dots show), with an eye toggle to check them first. */ ?>
+                        <div class="login-field">
+                            <label class="login-label sr-only" for="answer">Your answer</label>
+                            <div class="login-control capsule-control has-toggle">
+                                <span class="login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span>
+                                <input class="field-input capsule-input" type="password" id="answer" name="answer"
+                                       autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Your answer" required>
+                                <button type="button" class="toggle-password" data-target="answer" aria-label="Show answer">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="login-field">
+                            <label class="login-label sr-only" for="answer_confirm">Re-enter answer</label>
+                            <div class="login-control capsule-control has-toggle">
+                                <span class="login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span>
+                                <input class="field-input capsule-input" type="password" id="answer_confirm" name="answer_confirm"
+                                       autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Re-enter answer" required>
+                                <button type="button" class="toggle-password" data-target="answer_confirm" aria-label="Show answer">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="login-submit capsule-btn">Verify answer</button>
+                    </form>
+
+                <?php elseif ($stage === 'otp'): ?>
+                    <form method="post" action="forgot_password.php">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="action" value="otp">
+                        <div class="login-field">
+                            <label class="login-label sr-only" for="otp">Reset code</label>
+                            <div class="login-control capsule-control">
+                                <span class="login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+                                <input class="field-input capsule-input otp-input" type="text" id="otp" name="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="login-submit capsule-btn">Verify code</button>
+                    </form>
+                    <form method="post" action="forgot_password.php" class="login-resend">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="action" value="resend">
+                        <?php $resend_gate = otp_resend_state(); ?>
+                        <button type="submit" class="resend-link" data-resend
+                                data-wait="<?php echo $resend_gate['wait']; ?>" data-resend-label="Resend code"
+                                <?php echo $resend_gate['left'] <= 0 ? 'disabled' : ''; ?>>Resend code</button>
+                    </form>
+                    <p class="login-note">The code expires in <?php echo OTP_EXPIRY_MINUTES; ?> minutes. One resend every minute, up to three per 15 minutes.</p>
+
+                <?php else: ?>
+                    <form method="post" action="forgot_password.php" novalidate>
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="action" value="change">
+                        <div class="login-field">
+                            <label class="login-label sr-only" for="password">New password</label>
+                            <div class="login-control capsule-control has-toggle">
+                                <span class="login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+                                <input class="field-input capsule-input" type="password" id="password" name="password" data-min="<?php echo MIN_PASSWORD_LENGTH; ?>" autocomplete="new-password" placeholder="New password" required>
+                                <button type="button" class="toggle-password" data-target="password" aria-label="Show password">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                            <div class="strength-meter" id="strengthMeter"></div>
+                            <p class="login-note"><?php echo MIN_PASSWORD_LENGTH; ?>&ndash;64 characters, with letters and numbers. Reusing a recent password is blocked.</p>
+                        </div>
+                        <div class="login-field">
+                            <label class="login-label sr-only" for="password_confirm">Re-enter password</label>
+                            <div class="login-control capsule-control has-toggle">
+                                <span class="login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+                                <input class="field-input capsule-input" type="password" id="password_confirm" name="password_confirm" autocomplete="new-password" placeholder="Re-enter password" required>
+                                <button type="button" class="toggle-password" data-target="password_confirm" aria-label="Show password">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="login-submit capsule-btn">Change password</button>
+                    </form>
+                <?php endif; ?>
+
+                <p class="login-foot"><?php echo $stage === 'change' ? 'Changed your mind? ' : 'Remembered it after all? '; ?><a href="login.php"><?php echo $stage === 'change' ? 'Cancel' : 'Back to log-in'; ?></a></p>
         </div>
-    </aside>
+    </section>
 </main>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

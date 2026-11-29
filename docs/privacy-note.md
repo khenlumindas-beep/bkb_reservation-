@@ -23,7 +23,7 @@ education, genetic or sexual life, or a government-issued identifier).
 | `emergency_contact` | Personal — belongs to **another person** | Contacted only if the player is injured on the court. The player is told to give this number with that person's knowledge. | Owner and admin only; never used for marketing or sign-in. |
 | `gov_id` → `gov_id_enc` | **Sensitive personal information** (government-issued identifier) | Proves the account belongs to a real, identified person, as the handout requires for a verified player account. | AES-256-CBC with a random IV per value; the database holds ciphertext only; decrypted on `user/account.php` for the signed-in owner alone, never for admins. |
 | `security_questions.answer1..3` | Personal (can reveal family/school details) | The fallback proof of identity when a player forgets the password. | bcrypt hash of the lowercased answer; never displayed back to anyone. |
-| `otp_codes.code_hash` | Credential | The one-time code that proves control of the email address. | Hashed, single-use, expires in 4 minutes, wrong-attempt limit per code. |
+| `otp_codes.code_hash` | Credential | The one-time code that proves control of the email address. | Hashed, single-use, expires in 5 minutes, wrong-attempt limit per code. |
 | `activity_log`: `ip_address`, `user_agent`, `username_typed`, `event_type`, `created_at` | Personal (device and network identifiers) | Security monitoring: detecting brute force, lockouts, CSRF and bot registrations, and answering "who did what, from where". | Read-only page for admins; values escaped before display; no plain-text credentials in any row. |
 | `consent_at` | Personal (proof of consent) | Records when the player accepted this notice, which is how consent is demonstrated under RA 10173. | Set once by the server at registration. |
 
@@ -50,7 +50,7 @@ education, genetic or sexual life, or a government-issued identifier).
   `ip_blocks`) are kept only long enough to investigate an incident, then
   exported or removed by an administrator. `password_history` is trimmed to the
   three newest hashes on every change; `otp_codes` are useless after their
-  four-minute expiry.
+  five-minute expiry.
 - **Security safeguards.** Prepared statements for every query, output escaping,
   CSRF tokens, bcrypt for passwords and answers, AES-256 for the Government ID,
   a private configuration file outside the web root, and no PHP/SQL error text

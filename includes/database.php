@@ -58,13 +58,15 @@ try {
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS `reservations` (
       `id` INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      `user_id` VARCHAR(50) DEFAULT NULL,
       `customer_name` VARCHAR(100) NOT NULL,
       `phone_number` VARCHAR(20) NOT NULL,
       `reservation_date` DATE NOT NULL,
       `time_slot` VARCHAR(50) NOT NULL,
       `court_type` VARCHAR(50) NOT NULL,
       `status` ENUM('Pending','Confirmed','Cancelled') DEFAULT 'Pending',
-      `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY `idx_res_user` (`user_id`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
 
     /* ------------------------------------------- security columns on users */
@@ -89,6 +91,19 @@ try {
         } catch (Throwable $e) {
             // Column already exists or this MariaDB build lacks IF NOT EXISTS.
         }
+    }
+
+    // A booking belongs to the account that made it, so a player's dashboard
+    // can never show another player's row just because the names are similar.
+    try {
+        $pdo->exec('ALTER TABLE `reservations` ADD COLUMN IF NOT EXISTS `user_id` VARCHAR(50) DEFAULT NULL');
+    } catch (Throwable $e) {
+        // Already present.
+    }
+    try {
+        $pdo->exec('ALTER TABLE `reservations` ADD INDEX `idx_res_user` (`user_id`)');
+    } catch (Throwable $e) {
+        // Index already present.
     }
 
     /* ----------------------------------------------------- security tables */

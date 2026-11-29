@@ -10,6 +10,13 @@ refuses.
 No message says "Invalid input". Each one names the field and the rule that
 failed.
 
+After the individual rules run, `auth/register.php` scans every submitted value
+once more for two spaces in a row and raises `Double space is not allowed.` on
+any field that still carries them, so a text box added later cannot quietly lose
+the check. The scan skips a field that already has a more specific message, the
+two extension boxes (they are shown to the player as `extension`), and the
+optional Middle Name (deliberately loose).
+
 ## Core validation rules (registration)
 
 `{label}` is replaced by the field's name: **First Name**, **Middle Name**,
@@ -18,18 +25,29 @@ failed.
 | Field | Rule | Exact message |
 |---|---|---|
 | ID Number | empty | `ID Number is required.` |
+| ID Number | contains a letter | `ID Number must contain numbers only. Letters are not allowed.` |
+| ID Number | contains a space (double spacing) | `ID Number must not contain spaces.` |
 | ID Number | not `xxxx-xxxx` | `ID Number must follow the format xxxx-xxxx.` |
 | ID Number | already in `users` | `This ID Number is already registered.` |
-| First / Middle / Family Name | empty (required fields only; Middle is optional) | `{label} is required.` |
-| First / Middle / Family Name | shorter than 2 letters | `{label} must be at least 2 characters.` |
-| First / Middle / Family Name | longer than 26 (seed: `20 + D2`) | `{label} must be at most 26 characters.` |
-| First / Middle / Family Name | contains a digit | `Numbers are not allowed in {label}.` |
-| First / Middle / Family Name | contains anything but letters and spaces | `Special characters are not allowed in {label}.` |
-| First / Middle / Family Name | two spaces in a row | `Double space is not allowed.` |
-| First / Middle / Family Name | every letter capitalised | `Do not use all capital letters.` |
-| First / Middle / Family Name | the same letter three times in a row (`Aaann`) | `Three consecutive identical letters are not allowed.` |
-| First / Middle / Family Name | not Title Case (`dela cruz`, `Dela cruz`) | `First letter of your name must be capital.` |
-| Name Extension | letters only, 1–5 characters (`Jr`, `Sr`, `III`) | `Name Extension may contain letters only.` |
+| First / Family Name | empty | `{label} is required.` |
+| First / Family Name | shorter than 2 letters | `{label} must be at least 2 characters.` |
+| First / Family Name | longer than 50 | `{label} must be at most 50 characters.` |
+| First / Family Name | contains a digit | `Numbers are not allowed in {label}.` |
+| First / Family Name | contains anything but letters and spaces | `Special characters are not allowed in {label}.` |
+| First / Family Name | two spaces in a row | `Double space is not allowed.` |
+| First / Family Name | every letter capitalised | `Do not use all capital letters.` |
+| First / Family Name | the same letter three times in a row (`Aaann`) | `Three consecutive identical letters are not allowed.` |
+| First / Family Name | starts with a lower-case letter, or is not Title Case (`dela cruz`, `Dela cruz`) | `First letter of your name must be capital.` |
+| Middle Name (optional, blank allowed) | starts with a lower-case letter | `Middle Name must start with a capital letter.` |
+| Middle Name (optional, blank allowed) | shorter than 2 letters | `Middle Name must be at least 2 characters.` |
+| Middle Name (optional, blank allowed) | contains a digit | `Numbers are not allowed in Middle Name.` |
+| Middle Name (optional, blank allowed) | contains anything but letters and spaces | `Special characters are not allowed in Middle Name.` |
+| Middle Name (optional, blank allowed) | two spaces in a row | `Double space is not allowed.` |
+| Middle Name (optional, blank allowed) | the same letter three times in a row (`Juaaan`) | `Three consecutive identical letters are not allowed.` |
+| Middle Name (optional, blank allowed) | longer than 50 | `Middle Name must be at most 50 characters.` |
+| Middle Name (optional, blank allowed) | not Title Case (`dela cruz`, `Dela cruz`) | `Middle Name must be in Title Case.` |
+| Name Extension | letters only, 1–5 characters, optional final period (`Jr.`, `Sr.`, `III`) | `Name Extension may contain letters only.` |
+| Name Extension | starts with a lower-case letter | `Name Extension must start with a capital letter.` |
 | Name Extension | "Other" chosen but the box left empty | `Please type your name extension.` |
 | Birthdate | empty | `Birthdate is required.` |
 | Birthdate | not a real date | `Please enter a valid birthdate.` |
@@ -40,10 +58,12 @@ failed.
 | Email | contains a space | `Email must not contain spaces.` |
 | Email | not a valid address | `Please enter a valid email address.` |
 | Email | already in `users` | `This email is already registered.` |
+| Purok / Street | starts with a lower-case letter | `Purok / Street must start with a capital letter.` |
 | Purok / Street | empty | `Purok / Street is required.` |
 | Purok / Street | shorter than 3 or longer than 50 | `Purok / Street must be 3 to 50 characters.` |
 | Purok / Street | anything but letters, digits and spaces | `Purok / Street may contain letters, digits and spaces only.` |
 | Purok / Street | two spaces in a row | `Double space is not allowed.` |
+| Barangay / Municipality / City / Province / Country | starts with a lower-case letter | `{label} must start with a capital letter.` |
 | Barangay / Municipality / City / Province / Country | empty | `{label} is required.` |
 | Barangay / Municipality / City / Province / Country | shorter than 2 or longer than 50 | `{label} must be 2 to 50 characters.` |
 | Barangay / Municipality / City / Province / Country | anything but letters and spaces | `{label} may contain letters and spaces only.` |
@@ -61,14 +81,18 @@ failed.
 | Government ID | not `xxxx-xxxx-xxxx` | `Government ID must follow the format xxxx-xxxx-xxxx.` |
 | Username | empty | `Username is required.` |
 | Username | does not start with a letter, or has a symbol | `Username must start with a letter and contain letters and digits only.` |
-| Username | shorter than 6 (seed: `6 + (D1 mod 3)`) | `Username must be at least 6 characters.` |
-| Username | longer than 17 (seed: `16 + (D2 mod 5)`) | `Username must be at most 17 characters.` |
+| Username | shorter than 6 | `Username must be at least 6 characters.` |
+| Username | longer than 20 | `Username must be at most 20 characters.` |
 | Username | already in `users` | `This username is already taken.` |
 | Password | empty | `Password is required.` |
-| Password | shorter than 10 (seed: `8 + (D2 mod 4)`) | `Password must be at least 10 characters.` |
+| Password | two spaces in a row | `Double space is not allowed.` |
+| Password | shorter than 8 | `Password must be at least 8 characters.` |
 | Password | longer than 64 | `Password must be at most 64 characters.` |
 | Password | no letter or no digit | `Password is too weak. Use letters and numbers.` |
 | Re-enter Password | does not match | `Passwords do not match.` |
+| Security question 1/2/3 | left blank | `Please choose a security question.` |
+| Security question 1/2/3 | not in the bank | `Please choose a question from the list.` |
+| Security question 1/2/3 | the same question twice | `Please choose three different questions.` |
 | Security answer 1/2/3 | empty | `Security answer N is required.` |
 | Security answer 1/2/3 | shorter than 2 or longer than 50 | `Security answer N must be 2 to 50 characters.` |
 | Security answer 1/2/3 | anything but letters and spaces | `Security answer N may contain letters and spaces only.` |
@@ -80,21 +104,34 @@ Browser-only helpers (they never replace the server rule):
 
 - `Please type the characters shown.` — the CAPTCHA box was left empty.
 - `This field is required.` — fallback for any `required` field with no rule of its own.
+- `Double space is not allowed.` — shown the moment two spaces are typed, on every
+  text box including the two password boxes, instead of waiting for blur or submit.
+- The ID Number box drops every character that is not a digit or a dash as it is
+  typed, so a letter can never be entered in the first place; the server still
+  refuses `ID Number must contain numbers only. Letters are not allowed.` for a
+  hand-crafted POST.
 - `Please complete your registration before we proceed.` — the Register button was
   pressed while a tab still had an empty or invalid field. The page opens that tab,
-  focuses the first field that failed, and shows the message in a card in the middle
-  of the screen over a dimmed page (OK, a click on the dimmed part, or Escape closes
-  it) so the card behind it never moves; nothing is sent.
+  focuses the first field that failed, and raises a dialog in the middle of the screen
+  over a dimmed page (OK, a click on the dimmed part, or Escape closes it) so the card
+  behind it never moves; nothing is sent. The dialog is an opaque card, not a tinted
+  strip, and it sits above the header bar so the whole page reads as blocked rather
+  than as one message floating on top of the form. It stays until it is dismissed - it
+  is an answer the user has to give, not a toast that expires while they are reading
+  it - and focus moves to its OK button and returns to the field that failed.
 
-## Where a message appears without moving the page
+## Where a message appears
 
-On a screen tall enough for the whole register card, the red line under a field sits
-in the empty space above the next field instead of pushing the form down, and both
-tabs share one height. Opening a tab, pressing Continue or Back, and making errors
-appear therefore never changes the page height, so no scrollbar appears and the page
-never jumps. The same is true of the popup above, which is drawn over the page rather
-than inside it. The rule lives in `@media (min-width: 641px)` in `assets/style.css`;
-below 640px wide the messages take their normal place under the field.
+The red line under a field sits inside that field's own group, directly under the
+input, so it describes that field and moves nothing else: only the row that is
+actually wrong gets taller. The register grid was built to absorb that. The card is
+content-sized (`flex: 0 0 auto`) and every cell is `align-self: start`, so a row that
+carries a message grows downwards and the page scrolls if the error state needs more
+room, instead of the card squeezing its own fields. This replaced an earlier rule that
+lifted every message out of the flow with `position: absolute; top: 100%`: it kept the
+card at one height, and drew each sentence across the next row's label once two tabs
+made the grid tight. The dialog above is drawn over the page rather than inside it, so
+it never moves anything at all.
 
 ## Keeping the register page on one screen
 
@@ -122,13 +159,18 @@ equal to the viewport, on both tabs and with twenty-one field errors showing.
 | Resend too soon | `Please wait N seconds before resending.` | registration, log-in, reset |
 | Resend limit reached | `You have reached the resend limit. Try again in 15 minutes.` | registration, log-in, reset |
 | Resend succeeded | `A new code was sent to your email.` | registration, log-in, reset |
+| OTP email purpose (register / log-in / reset) | subject and first line read `Verify your account`, `Your log-in code` or `Password reset code`, after the system name | `security.php` |
 | Log-in: unknown username **or** wrong password | `Invalid username or password.` (the same sentence for both) | `login.php` |
+| Log-in: fewer than 2 failures | the recovery link is not shown at all | `login.php` |
+| Log-in: 2 failures reached | `Forgot Password? Reset Here` | `login.php` |
+| Log-in while locked | the Log-in button and `Please register here` are both disabled | `login.php`, `security.js` |
 | Log-in while the account is locked | `Too many failed attempts. Please wait N seconds.` | `login.php` |
 | Log-in while the IP is blocked | `Too many failed attempts from your network. Please try again later.` | `login.php` |
 | Log-in CAPTCHA wrong | `Please solve the CAPTCHA correctly.` (logged, but not counted as a failed log-in) | `login.php` |
 | Pending log-in lost | `Please log in again.` | `login.php` |
 | Pending log-in older than 10 minutes | `Your log-in code expired. Please start again.` | `login.php` |
 | Forgot Password: CAPTCHA wrong | `Please solve the CAPTCHA correctly.` | `forgot_password.php` |
+| Forgot Password: question step opened | `Choose the following question` (only that account's own questions are listed) | `forgot_password.php` |
 | Forgot Password: question not chosen | `Please choose one of your security questions.` | `forgot_password.php` |
 | Forgot Password: the two answer boxes differ | `Answers do not match.` | `forgot_password.php` |
 | Forgot Password: wrong answer | `The answer is incorrect.` | `forgot_password.php` |
@@ -148,7 +190,8 @@ equal to the viewport, on both tabs and with twenty-one field errors showing.
 | Reservation update failed | `Could not update the reservation. Please try again.` | `admin/admin.php` (edit mode) |
 | Any uncaught database failure | `A system error occurred. Please try again later.` (HTTP 500) | `includes/database.php` |
 | Non-admin opens an admin page | HTTP 403, `Access denied` | `require_admin()` |
-| Monitor script opened in a browser | HTTP 404, `Page Not Found` | `scripts/monitor.php` |
+| Monitor script opened in a browser | HTTP 404, `Page Not Found.` | `scripts/monitor.php` |
+| Any address that is not a page: a `.php` or `.js` typed into the address bar, `includes/`, `logs/`, `scripts/`, `database/`, `vendor/`, or a URL that does not exist | HTTP 404, `Page Not Found.` | `.htaccess` (`ErrorDocument 404` + rewrite rules; the `.js`/`.css` rule fires only when the request carries no `Referer`, which is how a typed address differs from a `<script>` tag — see Design Decisions §9) |
 
 ## Why the two log-in failures share one sentence
 

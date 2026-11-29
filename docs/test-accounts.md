@@ -13,9 +13,9 @@ be opened on demo day:
 
 | Role | ID Number | Username | Password | Email |
 |---|---|---|---|---|
-| Admin | `2023-0206` | `khen.lumindasa` | `Khen@Bkb2026` | `khen.lumindas@csucc.edu.ph` |
+| Admin | `2023-0206` | `khen.lumindas` | `Khen@Bkb2026` | `khen.lumindas@csucc.edu.ph` |
 
-It is **email-verified**, its three questions are the seed's Q7, Q2 and Q4 with the
+It is **email-verified**, its three questions are Q7, Q2 and Q4 with the
 answers below, and it has one row in `password_history`. The row was written
 directly in MySQL (section 13.1 says the admin is never made through the form), so
 its username carries a dot that the registration rule would refuse. Because it
@@ -26,7 +26,7 @@ Three demo accounts are kept in `database/court_reservation_db.sql`. After that
 dump is imported all three are present and already **email-verified**, so the
 demo can go straight to log-in (the log-in OTP still arrives, because that is a
 separate code). All three point at one mailbox —
-`eunice.lorenzo@csucc.edu.ph` — which is the mailbox to keep open on demo day,
+`khen.lumindas@csucc.edu.ph` — which is the mailbox to keep open on demo day,
 because every code for every demo account lands there.
 
 | Role | ID Number | Username | Password | Inbox |
@@ -35,7 +35,7 @@ because every code for every demo account lands there.
 | User | `2026-9002` | `playerdemo1` | `BkbPlayer2026!` | `eunice.lorenzo@csucc.edu.ph` |
 | User | `2026-9003` | `playerdemo2` | `BkbPlayer2026!` | `eunice.lorenzo@csucc.edu.ph` |
 
-Security questions (the three the seed gives: Q7, Q2, Q4) and the answers for
+Security questions (Q7, Q2, Q4) and the answers for
 all three accounts:
 
 | Question | Answer |
@@ -53,8 +53,8 @@ With the tables cleared, the first thing to do is register with a genuine
 student number:
 
 1. Open `auth/register.php` and type your own ID Number, for example
-   `2024-0113`. The three questions are the seed's Q7, Q2 and Q4, and the
-   password must be at least 10 characters.
+   `2024-0113`. Pick any three different security questions from the bank, and
+   the password must be at least 8 characters.
 2. Confirm the code that arrives by email.
 3. That account is an ordinary user. To give it the dashboard as well, promote
    it once:
@@ -65,10 +65,10 @@ student number:
 
    Registration always writes `user`; the column accepts `user` or `admin`.
 
-Nothing about the seed has to be entered by hand, and no row has to exist first:
-the limits 10 / 6–17 / 26 / 15-30-60 / 3 / 5 / 14 and the questions Q7, Q2, Q4 are
-already in force on the empty database, because they are computed from the
-student number in the configuration.
+Nothing about the settings has to be entered by hand, and no row has to exist
+first: the fixed limits 6–20 / 8 / 50 / 15-30-60 / 5 / 15 / 10 and the full
+question bank are already in force on the empty database, because they live in
+`includes/app_config.php`.
 
 ## What each account is for
 
@@ -87,7 +87,7 @@ recent password." demonstrable in the Change Password step of Forgot Password.
 
 ## If a password is changed during rehearsal
 
-The seeded passwords only work until someone completes a password reset. To get back
+The demo passwords only work until someone completes a password reset. To get back
 in, use **Forgot Password** with the account's username and the answers above, or
 re-import the dump:
 

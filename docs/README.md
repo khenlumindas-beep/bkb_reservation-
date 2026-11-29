@@ -4,38 +4,32 @@ Student: Khen Lumindas · Section IT 107 · 1st Semester, A.Y. 2026-2027
 System name: **Basketball Court Reservation**
 
 This folder is the documentation package described in section 16.2 of the handout.
-The first page holds the seed table (section 2.2) as required.
+No seed table is needed: the security settings are the fixed values given for the
+final project.
 
 ---
 
-## 1. Seed table (section 2.2, first page)
+## 1. Security settings
 
-Student number ends in **06**, so **D1 = 0** (second-to-last digit) and **D2 = 6** (last digit).
-Every value below is produced by the formulas at runtime in
-`includes/app_config.php`, so the code and this table can never drift apart.
-The config records the number itself (`'student_number' => '2023-0206'`) and the
-two digits are read from it when the page is built, so there is no separate D1
-or D2 to mistype. Nothing in the database stores them: with every table emptied
-the same numbers still come out, because they are computed from the number
-rather than looked up from a record. A visitor's own ID Number is an account key
-and never changes these values.
+Every value below lives in `includes/app_config.php`. The same constants drive
+the server checks, the browser mirror and the pages that print the limits, so the
+code and this table cannot drift apart. Accounts choose their own three
+recovery questions from the question bank in section 5.
 
-| Parameter | Formula | Example (D1=4, D2=7) | Mine |
-|---|---|---|---|
-| Min username length | `6 + (D1 mod 3)` | 7 | **6** |
-| Max username length | `16 + (D2 mod 5)` | 18 | **17** |
-| Min password length | `8 + (D2 mod 4)` | 11 | **10** |
-| Max length of each name field | `20 + D2` | 27 | **26** |
-| Failed log-ins before "Forgot Password?" appears | `2 + (D1 mod 2)` | 2 | **2** |
-| Lockout tier 1 (seconds) | `15 + D1` | 19 | **15** |
-| Lockout tier 2 (seconds) | `30 + (2 × D1)` | 38 | **30** |
-| Lockout tier 3 (seconds) | `60 + (4 × D1)` | 76 | **60** |
-| OTP expiry (minutes) | `3 + (D2 mod 3)` | 4 | **3** |
-| Idle session timeout (minutes) | `5 + (D1 mod 5)` | 9 | **5** |
-| IP block threshold (failures in 10 min, any account) | `8 + D2` | 15 | **14** |
-| Auth question A | `Q[(D2 mod 8) + 1]` | Q8 | **Q7 — "What was the name of your elementary school?"** |
-| Auth question B | `Q[((D2 + 3) mod 8) + 1]` | Q3 | **Q2 — "Who was your best friend in elementary school?"** |
-| Auth question C | `Q[((D2 + 5) mod 8) + 1]` | Q5 | **Q4 — "What is your mother's maiden first name?"** |
+| Parameter | Value |
+|---|---|
+| Min username length | **6** |
+| Max username length | **20** |
+| Min password length | **8** |
+| Max length of each name field | **50** |
+| Failed log-ins before "Forgot Password?" appears | **2** |
+| Lockout tier 1 (seconds) | **15** |
+| Lockout tier 2 (seconds) | **30** |
+| Lockout tier 3 (seconds) | **60** |
+| OTP expiry (minutes) | **5** |
+| Idle session timeout (minutes) | **15** |
+| IP block threshold (failures in 10 min, any account) | **10** |
+| Auth questions | the user picks **3 different** questions from the section 5 bank |
 
 Lockout maths: the account is frozen on the 3rd, 6th and 9th consecutive failure.
 Failures 1–3 use tier 1 (15 s), 4–6 use tier 2 (30 s), 7 and above use tier 3 (60 s).
@@ -46,7 +40,7 @@ Failures 1–3 use tier 1 (15 s), 4–6 use tier 2 (30 s), 7 and above use tier 
 
 | Deliverable | Where |
 |---|---|
-| Seed table (first page) | This page, section 1 |
+| Security settings | This page, section 1 |
 | System Proposal (Appendix A) | Submitted separately, signed |
 | Threat Model (Appendix B) | [threat-model.md](threat-model.md) |
 | Design Decisions (every "Your call") | [design-decisions.md](design-decisions.md) |
@@ -68,7 +62,7 @@ Failures 1–3 use tier 1 (15 s), 4–6 use tier 2 (30 s), 7 and above use tier 
 3. Import the dump (PowerShell has no `<`, so pipe it):
    `Get-Content -Raw database/court_reservation_db.sql | C:\xampp\mysql\bin\mysql.exe -u root`.
 4. Open <http://localhost/bkb_reservation/>.
-5. Log in with the standing admin account — `khen.lumindasa` / `Khen@Bkb2026` —
+5. Log in with the standing admin account — `khen.lumindas` / `Khen@Bkb2026` —
    or with a demo account from [test-accounts.md](test-accounts.md) once the dump
    is imported. To add another admin, register normally and run
    `UPDATE users SET role = 'admin' WHERE username = '...'`.
@@ -108,8 +102,21 @@ bkb_reservation/
 
 ## 5. Pages that carry the section 3.1 chrome
 
-Every page includes `includes/header.php`, which prints the approved system name
-in a strip **above** the header, the header links in the upper-right, and the
-copyright line in the footer:
+Every page includes `includes/header.php`. The bar is the same pure black
+(`#05070a`) everywhere: the crest carries the approved system name as its artwork
+and as its `alt` text, the account controls sit on the right, and the copyright
+line prints in the footer:
 
 > © 2026 Khen Lumindas. All rights reserved.
+
+On the log-in, register and forgot-password pages the header keeps only the
+account controls and the crest moves inside the card, so the full-bleed photo
+stays unbroken. On the home page the bar is a black scrim over the hero. The
+controls always include a **Home** pill, and a page never links to itself: the
+log-in page shows Home and Register, the register page shows Home and Log in.
+
+On the signed-in pages the bar is followed by a left rail pinned under it. The
+rail holds the feature links, does not scroll with the page, and is separated
+from the content by a single 1px rule rather than a gap. **Home** ends both
+lists - admin and player - so the public landing page stays one click away
+from inside the system.

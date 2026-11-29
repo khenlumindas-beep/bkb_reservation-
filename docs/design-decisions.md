@@ -23,11 +23,11 @@ produces better hashes with no code change, and old hashes still verify.
 ## 2. What makes a password strong (section 4.9)
 
 The meter counts four character classes — lowercase, uppercase, digit and
-symbol — and combines that with the seeded minimum length of 10:
+symbol — and combines that with the minimum length of 8:
 
-- **Weak** — shorter than 10 characters, or fewer than two classes. Not accepted; the server rejects it with "Password is too weak. Use letters and numbers."
-- **Medium** — at least 10 characters with at least two classes (for example `basketball2026`).
-- **Strong** — at least 14 characters (`min + 4`) with at least three classes.
+- **Weak** — shorter than 8 characters, or fewer than two classes. Not accepted; the server rejects it with "Password is too weak. Use letters and numbers."
+- **Medium** — at least 8 characters with at least two classes (for example `basketball2026`).
+- **Strong** — at least 12 characters (`min + 4`) with at least three classes.
 
 Length dominates because every extra character multiplies the search space, while
 a symbol only multiplies it by the size of the symbol set; that is why the top
@@ -131,21 +131,36 @@ stop the monitor.
 
 ## 9. Can a JavaScript file really be hidden? (section 15)
 
-No, and trying would break the site: the browser has to fetch
+No, and hiding it completely would break the site: the browser has to fetch
 `assets/security.js` with `GET`, and that request is byte-for-byte the same as
 someone typing the address, so the server cannot tell the two apart. What I did
-was to stop the files that *can* be blocked from being listed or read — `Options
--Indexes`, `Require all denied` on `includes/`, `logs/` and `scripts/`, and
-`.htaccess` rules that refuse `database.php`, `config*.php` and `*.sql` — which
-protects source code, the SQL dump and the mail log, not the public JavaScript.
-That does not protect the JS: view-source and the Network tab read it in one
-click. The real protection is that the file contains no secret and no decision
-that matters — it mirrors the validation rules only so the user gets instant
-feedback, and every rule, every permission check, every token comparison and
-every database query is repeated in PHP (`includes/validation.php`,
-`csrf_check()`, `require_login()`). Deleting the whole file in the browser's
-DevTools leaves the server-side rules untouched, which is the state the grader's
-test produces.
+was two things.
+
+First, everything that *can* be blocked now answers `Page Not Found.`, the one
+sentence sections 14.2 and 15 name. The root `.htaccess` sets
+`ErrorDocument 404 "Page Not Found."`, `includes/`, `logs/` and `scripts/`
+rewrite every request to that 404 (they used to answer `403 Forbidden`, which is
+not the required sentence), `database/` and `vendor/` are refused as well, and
+`Options -Indexes` keeps a folder from listing itself. Opening
+`scripts/monitor.php` in a browser therefore shows `Page Not Found.` before the
+script's own CLI check ever runs.
+
+Second, a `.js` or `.css` request that arrives **without a `Referer`** — the
+signature of an address typed into the address bar — is refused with the same
+404, while a request that carries one (every `<script>` and `<link>` the pages
+emit) is served normally; `Referrer-Policy: same-origin` keeps that header on our
+own pages and away from other sites. The honest limit: the header is chosen by
+the client, so anyone who copies a Referer into a request gets the file. It stops
+the typing case, not the curious one.
+
+Either way that does not protect the JS, and it does not need to: view-source and
+the Network tab read it in one click. The real protection is that the file
+contains no secret and no decision that matters — it mirrors the validation rules
+only so the user gets instant feedback, and every rule, every permission check,
+every token comparison and every database query is repeated in PHP
+(`includes/validation.php`, `csrf_check()`, `require_login()`). Deleting the
+whole file in the browser's DevTools leaves the server-side rules untouched,
+which is the state the grader's test produces.
 
 ## 10. Hashing is not encryption (section 12, note)
 
